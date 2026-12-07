@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Harinder — Platform resilience and side projects</title>
+    <meta name="description" content="Head of Platform Resilience. I build technology platforms that are resilient, observable and economically efficient. Personal projects, including AetherOS.">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0f172a">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Harinder — Platform resilience and side projects">
+    <meta property="og:description" content="Head of Platform Resilience. I build technology platforms that are resilient, observable and economically efficient. Personal projects, including AetherOS.">
+    <meta property="og:image" content="https://hseera.github.io/aetheros.jpg">
+    <meta property="og:url" content="https://hseera.github.io/">
+    <!--
+        Deliberately plain: no scripts, no analytics, no embeds, no external fonts.
+        Every page on hseera.github.io shares one browser origin, so anything running here
+        could read data saved by other pages (for example AetherOS chats). Keep it that way.
+    -->
+    <style>
+        :root {
+            --bg: #0b1120;
+            --panel: #111a2e;
+            --border: rgba(255, 255, 255, 0.12);
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --accent: #818cf8;
+            --accent-strong: #6366f1;
+        }
+        * { box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(1200px 600px at 15% -10%, rgba(99, 102, 241, 0.18), transparent 60%), var(--bg);
+            color: var(--text);
+            font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        a { color: var(--accent); }
+        a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+        .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+        header { padding: 56px 0 28px; }
+        h1 { margin: 0 0 8px; font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.15; letter-spacing: -0.02em; }
+        .tagline { margin: 0; color: var(--muted); font-size: 1.1rem; max-width: 40rem; }
+        .role { margin: 0 0 14px; color: var(--accent); font-weight: 600; letter-spacing: 0.02em; }
+        .about { max-width: 46rem; }
+        .about p { margin: 0 0 14px; }
+        .about .lead { font-size: 1.15rem; }
+        h2 { margin: 36px 0 16px; font-size: 1.1rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+        /* auto-fill keeps a lone card at column width instead of stretching across the page */
+        .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
+        .card {
+            display: flex; flex-direction: column;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .card img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 3; object-fit: cover; object-position: top left; border-bottom: 1px solid var(--border); background: #0b1120; }
+        .card-body { display: flex; flex-direction: column; gap: 10px; padding: 20px; flex: 1; }
+        .card h3 { margin: 0; font-size: 1.3rem; }
+        .card p { margin: 0; color: var(--muted); }
+        .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
+        .tags li { font-size: 0.78rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text); background: rgba(255, 255, 255, 0.04); }
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 8px; }
+        .btn {
+            display: inline-block; padding: 9px 16px; border-radius: 10px;
+            text-decoration: none; font-weight: 600; font-size: 0.95rem;
+            border: 1px solid var(--border); color: var(--text);
+        }
+        .btn:hover { background: rgba(255, 255, 255, 0.08); }
+        .btn.primary { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+        .btn.primary:hover { background: #4f46e5; }
+        .note { max-width: 46rem; margin-top: 28px; padding: 14px 16px; border-left: 3px solid var(--accent); background: rgba(255, 255, 255, 0.03); color: var(--muted); font-size: 0.95rem; border-radius: 0 8px 8px 0; }
+        footer { margin: 48px 0 40px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
+        @media (max-width: 480px) {
+            header { padding-top: 36px; }
+            .card-body { padding: 16px; }
+            .btn { flex: 1 1 auto; text-align: center; }
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .card { transition: transform 0.15s ease, border-color 0.15s ease; }
+            .card:hover { transform: translateY(-3px); border-color: rgba(129, 140, 248, 0.5); }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header>
+            <p class="role">Head of Platform Resilience</p>
+            <h1>Harinder</h1>
+            <p class="tagline">I build technology platforms that are resilient, economically efficient, observable, and capable of supporting business growth.</p>
+        </header>
+
+        <main>
+            <section aria-labelledby="about-h">
+                <h2 id="about-h">About</h2>
+                <div class="about">
+                    <p class="lead">Most technology failures are not technical failures. They are failures of resilience, visibility, governance, and economic discipline.</p>
+                    <p>I help organisations solve these problems. My focus is not simply keeping systems running. It is enabling organisations to reduce operational risk, improve engineering performance, optimise technology investment, and create platforms that executives can trust.</p>
+                    <p>As Head of Platform Resilience at PEXA, I lead resilience across performance engineering, chaos engineering, observability, database optimisation, cloud economics, and platform strategy. I enjoy working at the intersection of technology, business, and risk. <a href="https://www.linkedin.com/in/harinderseera/" rel="noopener">More on LinkedIn</a>.</p>
+                </div>
+            </section>
+
+            <h2>Side projects</h2>
+            <div class="grid">
+
+                <article class="card">
+                    <img src="aetheros.jpg" width="1400" height="840" alt="AetherOS showing two AI models answering the same question side by side, with a Model Hub, telemetry and prompt pad window beside them">
+                    <div class="card-body">
+                        <h3>AetherOS</h3>
+                        <p>A multi-model AI workspace that runs in your browser. Chat with several models from one window, compare answers side by side, route prompts automatically and keep an eye on estimated cost.</p>
+                        <ul class="tags" aria-label="Highlights">
+                            <li>Compare models</li>
+                            <li>Judge panel</li>
+                            <li>Cost tracking</li>
+                            <li>Privacy guard</li>
+                            <li>Works offline</li>
+                        </ul>
+                        <p>Works in demo mode with no setup. To use real models, bring your own API keys. They stay in your browser.</p>
+                        <div class="actions">
+                            <a class="btn primary" href="aetheros/">Launch AetherOS</a>
+                            <a class="btn" href="https://github.com/hseera/aetheros">Source on GitHub</a>
+                        </div>
+                    </div>
+                </article>
+
+                <!--
+                    To add another project, copy the <article> above, or use this smaller card:
+
+                    <article class="card">
+                        <div class="card-body">
+                            <h3>Project name</h3>
+                            <p>One or two sentences about it.</p>
+                            <div class="actions">
+                                <a class="btn primary" href="project-folder/">Open</a>
+                                <a class="btn" href="https://github.com/hseera/project-repo">Source on GitHub</a>
+                            </div>
+                        </div>
+                    </article>
+                -->
+            </div>
+
+            <p class="note">These are personal projects. The views and work here are my own, not my employer's. Apps run entirely in your browser and call the AI providers you choose directly. Nothing is sent to me.</p>
+        </main>
+
+        <footer>
+            <a href="https://github.com/hseera">GitHub</a> ·
+            <a href="https://www.linkedin.com/in/harinderseera/" rel="noopener">LinkedIn</a>
+        </footer>
+    </div>
+</body>
+</html>
