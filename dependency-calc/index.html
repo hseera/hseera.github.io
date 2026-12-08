@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--
+        This page makes no network requests. The policy below forbids them.
+        Scripts and styles come only from this site.
+    -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+    <title>Dependency availability calculator</title>
+    <meta name="description" content="Five services at 99.9% in a row give about 99.5%. Enter your own dependencies, replicas and shared failures to see the availability, the downtime it allows and which dependency costs the most.">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236366f1'/%3E%3Cpath d='M6 9h8M6 16h12M6 23h8M14 9v14M18 16h8' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+        <div class="wrap">
+            <h1>Dependency availability calculator</h1>
+            <p class="lead">A request that needs five services, each 99.9% available, succeeds about 99.5% of the time. That is roughly 44 hours of failure a year, not 8.8. Enter your own dependencies to see the real figure, what replicas buy you, and what shared failures take back.</p>
+        </div>
+    </header>
+
+    <main id="main" class="wrap">
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+
+        <section class="box" aria-labelledby="h-deps">
+            <div class="row-head">
+                <h2 id="h-deps">1. Dependencies of one request</h2>
+                <div class="field inline">
+                    <label for="preset">Start from an example</label>
+                    <select id="preset"></select>
+                </div>
+            </div>
+            <p class="hint" id="preset-note"></p>
+            <div id="rows" class="rows"></div>
+            <div class="row2">
+                <button type="button" id="add" class="primary">Add a dependency</button>
+            </div>
+            <div class="field beta">
+                <label for="beta">Failures that hit every replica at once: <output id="beta-out">0%</output>
+                    <small>Share of each replica's downtime that is a shared cause (same zone, same deploy, same config, same upstream). 0% means replicas fail independently. Only affects dependencies with more than one replica.</small>
+                </label>
+                <input id="beta" type="range" min="0" max="100" step="1" value="0">
+            </div>
+        </section>
+
+        <section class="box" aria-labelledby="h-res">
+            <h2 id="h-res">2. What the request can reach</h2>
+            <div id="results"></div>
+        </section>
+
+        <section class="box" aria-labelledby="h-target">
+            <h2 id="h-target">3. Does it meet a target?</h2>
+            <div class="row2">
+                <div class="field">
+                    <label for="target">Target availability (%)</label>
+                    <input id="target" type="text" inputmode="decimal" value="99.9" autocomplete="off">
+                </div>
+            </div>
+            <div id="target-out"></div>
+        </section>
+
+        <section class="box" aria-labelledby="h-how">
+            <h2 id="h-how">How it is calculated</h2>
+            <ul class="plain">
+                <li><strong>In a chain.</strong> If a request needs every dependency, availability is the product of their availabilities. Five at 0.999 give 0.999<sup>5</sup> = 0.99500999.</li>
+                <li><strong>With replicas.</strong> A dependency of <code>n</code> identical replicas that needs <code>k</code> up fails when more than <code>n - k</code> are down. With independent failures that is a binomial sum. Two 99% replicas, one needed, give 99.99%. Two of three at 90% give 97.2%.</li>
+                <li><strong>Shared failures.</strong> The beta-factor model splits each replica's downtime into a shared part (fraction <code>&beta;</code>, takes the whole group down) and an independent part. Group failure probability = 1 &minus; (1 &minus; &beta;u)(1 &minus; D), where <code>D</code> is the independent-failure result above and <code>u</code> is one replica's unavailability. This model is used in reliability engineering (for example IEC 61508-6), but the &beta; you choose here is your estimate, not a measurement.</li>
+                <li><strong>Not required.</strong> A dependency you untick is one the request survives without (a fallback, a cache miss, a feature that hides). It is left out of the product.</li>
+                <li><strong>Share of downtime.</strong> Each dependency's share is its &minus;ln(availability) divided by the chain's. These add to exactly 100%, which a share of plain percentages would not.</li>
+                <li><strong>Downtime.</strong> Unavailability times the window. A year is 365 days and a month is 30.</li>
+            </ul>
+        </section>
+
+        <section class="box" aria-labelledby="h-limits">
+            <h2 id="h-limits">What this does not tell you</h2>
+            <ul class="plain">
+                <li><strong>Published figures are not measured ones.</strong> Use observed availability where you have it. A vendor's stated availability is a promise, and the remedy for missing it is usually a credit.</li>
+                <li><strong>Independence between dependencies is assumed.</strong> Two services on the same network, identity provider or cloud region fail together more often than this shows. The shared-failure setting only covers replicas inside one dependency.</li>
+                <li><strong>Retries and timeouts are not modelled.</strong> Retries can recover short failures, and can also make an outage worse. See the <a href="../resilience-sim/">resilience patterns simulator</a>.</li>
+                <li><strong>Average, not worst case.</strong> The downtime figures are long-run averages. They do not say whether it arrives as one long outage or many short ones.</li>
+                <li><strong>Requests are not all alike.</strong> One chain per page. Real systems have many request types that need different dependencies.</li>
+            </ul>
+        </section>
+
+        <section class="box" aria-labelledby="h-check">
+            <h2 id="h-check">Check the maths</h2>
+            <p class="hint">These checks run in your browser against closed-form values. A separate Python script in <code>verification/</code> recomputes hundreds more with exact fractions. See VERIFICATION.md in the repository.</p>
+            <p id="check-summary" class="verdict"></p>
+            <div class="tablewrap"><table id="check-table"></table></div>
+        </section>
+
+        <p class="foot">Nothing is sent or stored. Everything runs in this page.</p>
+    </main>
+
+    <script src="calc.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
