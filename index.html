@@ -41,9 +41,8 @@
         .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
         header { padding: 56px 0 28px; }
         h1 { margin: 0 0 8px; font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.15; letter-spacing: -0.02em; }
-        .tagline { margin: 0; color: var(--muted); font-size: 1.1rem; max-width: 40rem; }
+        .tagline { margin: 0; color: var(--muted); font-size: 1.1rem; }
         .role { margin: 0 0 14px; color: var(--accent); font-weight: 600; letter-spacing: 0.02em; }
-        .about { max-width: 46rem; }
         .about p { margin: 0 0 14px; }
         .about .lead { font-size: 1.15rem; }
         h2 { margin: 36px 0 16px; font-size: 1.1rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
@@ -71,7 +70,7 @@
         .btn:hover { background: rgba(255, 255, 255, 0.08); }
         .btn.primary { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
         .btn.primary:hover { background: #4f46e5; }
-        .note { max-width: 46rem; margin-top: 28px; padding: 14px 16px; border-left: 3px solid var(--accent); background: rgba(255, 255, 255, 0.03); color: var(--muted); font-size: 0.95rem; border-radius: 0 8px 8px 0; }
+        .note { margin-top: 28px; padding: 14px 16px; border-left: 3px solid var(--accent); background: rgba(255, 255, 255, 0.03); color: var(--muted); font-size: 0.95rem; border-radius: 0 8px 8px 0; }
         footer { margin: 48px 0 40px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
         @media (max-width: 480px) {
             header { padding-top: 36px; }
@@ -120,13 +119,30 @@
                         <p>Works in demo mode with no setup. To use real models, bring your own API keys. They stay in your browser.</p>
                         <div class="actions">
                             <a class="btn primary" href="aetheros/">Launch AetherOS</a>
-                            <a class="btn" href="https://github.com/hseera/aetheros">Source on GitHub</a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="card">
+                    <img src="resilience-sim.jpg" width="1054" height="632" loading="lazy" alt="Resilience Patterns Simulator showing a service that did not recover after a short traffic spike, with successful responses falling to zero while retry traffic stays high">
+                    <div class="card-body">
+                        <h3>Resilience Patterns Simulator</h3>
+                        <p>Break a service on purpose, then see which safeguards actually help. Try timeouts, retries, circuit breakers and load shedding against a traffic spike, a slow dependency or a retry storm, and watch whether the system recovers.</p>
+                        <ul class="tags" aria-label="Highlights">
+                            <li>Retry storms</li>
+                            <li>Circuit breakers</li>
+                            <li>Load shedding</li>
+                            <li>Compare runs</li>
+                        </ul>
+                        <p>Runs entirely in your browser. It makes no network requests and stores nothing.</p>
+                        <div class="actions">
+                            <a class="btn primary" href="resilience-sim/">Launch the simulator</a>
                         </div>
                     </div>
                 </article>
 
                 <!--
-                    To add another project, copy the <article> above, or use this smaller card:
+                    To add another project, copy an <article> above, or use this smaller card:
 
                     <article class="card">
                         <div class="card-body">
@@ -134,14 +150,13 @@
                             <p>One or two sentences about it.</p>
                             <div class="actions">
                                 <a class="btn primary" href="project-folder/">Open</a>
-                                <a class="btn" href="https://github.com/hseera/project-repo">Source on GitHub</a>
                             </div>
                         </div>
                     </article>
                 -->
             </div>
 
-            <p class="note">These are personal projects. The views and work here are my own, not my employer's. Apps run entirely in your browser and call the AI providers you choose directly. Nothing is sent to me.</p>
+            <p class="note">These are personal projects. The views and work here are my own, not my employer's. Apps here run entirely in your browser. Where an app uses an AI provider, it calls the provider you choose directly. Nothing is sent to me.</p>
         </main>
 
         <footer>
