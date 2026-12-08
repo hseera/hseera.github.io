@@ -47,7 +47,7 @@
         .about .lead { font-size: 1.15rem; }
         h2 { margin: 36px 0 16px; font-size: 1.1rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
         /* auto-fill keeps a lone card at column width instead of stretching across the page */
-        .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
+        .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
         .card {
             display: flex; flex-direction: column;
             background: var(--panel);
@@ -57,7 +57,7 @@
         }
         .card img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 3; object-fit: cover; object-position: top left; border-bottom: 1px solid var(--border); background: #0b1120; }
         .card-body { display: flex; flex-direction: column; gap: 10px; padding: 20px; flex: 1; }
-        .card h3 { margin: 0; font-size: 1.3rem; }
+        .card h3 { margin: 0; font-size: 1.15rem; }
         .card p { margin: 0; color: var(--muted); }
         .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
         .tags li { font-size: 0.78rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text); background: rgba(255, 255, 255, 0.04); }
@@ -70,14 +70,13 @@
         .btn:hover { background: rgba(255, 255, 255, 0.08); }
         .btn.primary { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
         .btn.primary:hover { background: #4f46e5; }
+        .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 36px 0 16px; }
+        .section-head h2 { margin: 0; }
+        .more { font-weight: 600; text-decoration: none; }
+        .more:hover { text-decoration: underline; }
+        .more-row { margin: 24px 0 0; text-align: center; }
         .note { margin-top: 28px; padding: 14px 16px; border-left: 3px solid var(--accent); background: rgba(255, 255, 255, 0.03); color: var(--muted); font-size: 0.95rem; border-radius: 0 8px 8px 0; }
         footer { margin: 48px 0 40px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
-        /* A lone last card on its own row spans the full width, with the image beside the text. */
-        @media (min-width: 900px) {
-            .grid > .card:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; }
-            .grid > .card:last-child:nth-child(odd) img { width: 52%; height: auto; aspect-ratio: auto; flex: none; border-bottom: 0; border-right: 1px solid var(--border); object-fit: contain; object-position: center; }
-            .grid > .card:last-child:nth-child(odd) .card-body { flex: 1; min-width: 0; }
-        }
         @media (max-width: 480px) {
             header { padding-top: 36px; }
             .card-body { padding: 16px; }
@@ -107,79 +106,79 @@
                 </div>
             </section>
 
-            <h2>Side projects</h2>
+            <div class="section-head">
+                <h2>Featured projects</h2>
+                <a class="more" href="projects.html">View all projects &rarr;</a>
+            </div>
             <div class="grid">
 
                 <article class="card">
                     <img src="aetheros.jpg" width="1400" height="840" alt="AetherOS showing two AI models answering the same question side by side, with a Model Hub, telemetry and prompt pad window beside them">
                     <div class="card-body">
                         <h3>AetherOS</h3>
-                        <p>A multi-model AI workspace that runs in your browser. Chat with several models from one window, compare answers side by side, route prompts automatically and keep an eye on estimated cost.</p>
+                        <p>A multi-model AI workspace in your browser. Compare answers side by side and track cost.</p>
                         <ul class="tags" aria-label="Highlights">
                             <li>Compare models</li>
-                            <li>Judge panel</li>
                             <li>Cost tracking</li>
-                            <li>Privacy guard</li>
                             <li>Works offline</li>
                         </ul>
-                        <p>Works in demo mode with no setup. To use real models, bring your own API keys. They stay in your browser.</p>
                         <div class="actions">
                             <a class="btn primary" href="aetheros/">Launch AetherOS</a>
                         </div>
                     </div>
                 </article>
-
                 <article class="card">
                     <img src="resilience-sim.jpg" width="1054" height="632" loading="lazy" alt="Resilience Patterns Simulator showing a service that did not recover after a short traffic spike, with successful responses falling to zero while retry traffic stays high">
                     <div class="card-body">
                         <h3>Resilience Patterns Simulator</h3>
-                        <p>Break a service on purpose, then see which safeguards actually help. Try timeouts, retries, circuit breakers and load shedding against a traffic spike, a slow dependency or a retry storm, and watch whether the system recovers.</p>
+                        <p>Break a service on purpose and see whether timeouts, retries and circuit breakers help.</p>
                         <ul class="tags" aria-label="Highlights">
                             <li>Retry storms</li>
                             <li>Circuit breakers</li>
                             <li>Load shedding</li>
-                            <li>Compare runs</li>
                         </ul>
-                        <p>Runs entirely in your browser. It makes no network requests and stores nothing.</p>
                         <div class="actions">
                             <a class="btn primary" href="resilience-sim/">Launch the simulator</a>
                         </div>
                     </div>
                 </article>
-
                 <article class="card">
                     <img src="dashboard-lies.jpg" width="1054" height="632" loading="lazy" alt="Why your dashboard lies, showing that averaging each server's 99th percentile gives 352 ms and a traffic-weighted average gives 148 ms, when the true value is 304 ms">
                     <div class="card-body">
                         <h3>Why your dashboard lies</h3>
-                        <p>Four common ways latency numbers mislead: averaged percentiles, load tests that miss slow requests, many calls in parallel, and histogram buckets. Each is reproduced with exact maths or an example from the Prometheus, HdrHistogram and wrk2 documentation.</p>
+                        <p>Four ways latency numbers mislead, each reproduced with exact maths.</p>
                         <ul class="tags" aria-label="Highlights">
                             <li>Averaged percentiles</li>
                             <li>Coordinated omission</li>
-                            <li>Tail at scale</li>
-                            <li>Histogram buckets</li>
                             <li>Self-checks</li>
                         </ul>
-                        <p>Includes 26 built-in checks against published results, and a script that verifies them independently. Runs entirely in your browser, makes no network requests and stores nothing.</p>
                         <div class="actions">
                             <a class="btn primary" href="dashboard-lies/">Explore the examples</a>
                         </div>
                     </div>
                 </article>
+                <article class="card">
+                    <img src="dependency-availability.jpg" width="1054" height="632" loading="lazy" alt="Dependency availability calculator showing a six-dependency web request at 99.381% available, 54.3 hours of downtime a year, with the payments API responsible for 80.7% of it">
+                    <div class="card-body">
+                        <h3>Dependency availability calculator</h3>
+                        <p>Five services at 99.9% in a row give about 99.5%. Find which dependency costs the most.</p>
+                        <ul class="tags" aria-label="Highlights">
+                            <li>Serial chains</li>
+                            <li>k-of-n replicas</li>
+                            <li>Error budget</li>
+                        </ul>
+                        <div class="actions">
+                            <a class="btn primary" href="dependency-availability/">Open the calculator</a>
+                        </div>
+                    </div>
+                </article>
 
                 <!--
-                    To add another project, copy an <article> above, or use this smaller card:
-
-                    <article class="card">
-                        <div class="card-body">
-                            <h3>Project name</h3>
-                            <p>One or two sentences about it.</p>
-                            <div class="actions">
-                                <a class="btn primary" href="project-folder/">Open</a>
-                            </div>
-                        </div>
-                    </article>
+                    Keep 3 to 6 featured projects here. Put the full list and long descriptions in projects.html.
+                    To add a project, copy an <article> above.
                 -->
             </div>
+            <p class="more-row"><a class="btn" href="projects.html">View all projects</a></p>
 
             <p class="note">These are personal projects. The views and work here are my own, not my employer's. Apps here run entirely in your browser. Where an app uses an AI provider, it calls the provider you choose directly. Nothing is sent to me.</p>
         </main>
