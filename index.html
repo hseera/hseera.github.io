@@ -72,6 +72,12 @@
         .btn.primary:hover { background: #4f46e5; }
         .note { margin-top: 28px; padding: 14px 16px; border-left: 3px solid var(--accent); background: rgba(255, 255, 255, 0.03); color: var(--muted); font-size: 0.95rem; border-radius: 0 8px 8px 0; }
         footer { margin: 48px 0 40px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
+        /* A lone last card on its own row spans the full width, with the image beside the text. */
+        @media (min-width: 900px) {
+            .grid > .card:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; }
+            .grid > .card:last-child:nth-child(odd) img { width: 52%; height: auto; aspect-ratio: auto; flex: none; border-bottom: 0; border-right: 1px solid var(--border); object-fit: contain; object-position: center; }
+            .grid > .card:last-child:nth-child(odd) .card-body { flex: 1; min-width: 0; }
+        }
         @media (max-width: 480px) {
             header { padding-top: 36px; }
             .card-body { padding: 16px; }
