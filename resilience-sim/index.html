@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--
+        This page makes no network requests. The policy below forbids them.
+        Scripts and styles come only from this site.
+    -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+    <title>Resilience Patterns Simulator</title>
+    <meta name="description" content="Break a service on purpose, then see which safeguards actually help. Interactive simulation of timeouts, retries, circuit breakers and load shedding, running in your browser.">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236366f1'/%3E%3Cpath d='M5 21 11 21 14 9 18 24 21 15 27 15' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+        <div class="wrap">
+            <h1>Resilience Patterns Simulator</h1>
+            <p class="lead">Break a service on purpose, then see which safeguards actually help. Everything runs in your browser.</p>
+        </div>
+    </header>
+
+    <main id="main" class="wrap">
+        <section aria-labelledby="h-scenario" class="box">
+            <h2 id="h-scenario">1. Pick a scenario</h2>
+            <div id="presets" class="presets" role="group" aria-label="Scenarios"></div>
+            <p id="blurb" class="blurb"></p>
+            <p class="hint">A client sends requests to an <strong>API</strong>, which calls a <strong>dependency</strong> (a database or another service). Each API worker waits while the dependency answers. The shaded band on the charts shows when the trigger is active.</p>
+        </section>
+
+        <section aria-labelledby="h-safe" class="box">
+            <h2 id="h-safe">2. Choose your safeguards</h2>
+            <p class="hint">Change anything and the simulation reruns. Each safeguard has a one-line explanation. The "Learn" section at the bottom has more.</p>
+            <div id="safeguards" class="knobs"></div>
+            <details class="more">
+                <summary>Scenario and system settings</summary>
+                <div id="settings" class="knobs"></div>
+                <p id="capacity" class="hint"></p>
+            </details>
+            <div class="btns">
+                <button type="button" id="btn-reset">Turn all safeguards off</button>
+                <button type="button" id="btn-pin" class="primary">Pin this run as the baseline</button>
+                <button type="button" id="btn-unpin">Clear baseline</button>
+                <button type="button" id="btn-link">Copy link to this setup</button>
+                <button type="button" id="btn-csv">Download data (CSV)</button>
+            </div>
+            <p id="status" class="status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section aria-labelledby="h-results" class="box">
+            <h2 id="h-results">3. What happened</h2>
+            <div id="verdict" class="verdict" role="status"></div>
+            <div id="cards" class="cards"></div>
+            <ul id="story" class="story"></ul>
+            <div id="tryit" class="tryit"></div>
+            <div id="compare-wrap" class="hidden">
+                <h3>Compared with the baseline</h3>
+                <div class="tablewrap"><table id="compare"></table></div>
+            </div>
+        </section>
+
+        <section aria-labelledby="h-charts" class="box">
+            <h2 id="h-charts">Charts</h2>
+            <p class="hint">Hover over a chart to read values for that second. Dashed grey lines show the pinned baseline.</p>
+            <div id="charts" class="charts"></div>
+        </section>
+
+        <section aria-labelledby="h-learn" class="box">
+            <h2 id="h-learn">Learn</h2>
+            <details class="learn" open>
+                <summary>The safeguards, in plain words</summary>
+                <dl>
+                    <dt>Timeouts</dt>
+                    <dd>Give up on a slow call instead of waiting for ever. Without them, workers pile up behind a slow dependency and nothing else gets served. Each layer should give up a little sooner than the layer above it, otherwise the caller leaves while the callee is still working.</dd>
+                    <dt>Retries</dt>
+                    <dd>Fix short blips, but every retry is extra load. When a dependency is already struggling, retries can finish it off. Keep the count low.</dd>
+                    <dt>Backoff and jitter</dt>
+                    <dd>Wait longer between each retry (backoff) and add randomness (jitter) so clients do not all retry at the same instant. They spread retries out. They do not reduce how many are sent, so on their own they rarely stop a retry storm.</dd>
+                    <dt>Retry budget</dt>
+                    <dd>Allow retries only up to a small share of normal traffic, for example 10%. When many requests fail at once, most retries are refused, so load stays near normal.</dd>
+                    <dt>Circuit breaker</dt>
+                    <dd>After too many failed calls to the dependency, stop calling it for a short time, then try a few probe calls. It protects the dependency and frees workers. It only watches calls to the dependency, so it does not help when the delay is in queues in front of it.</dd>
+                    <dt>Queue limit (load shedding)</dt>
+                    <dd>When the line is too long, say no straight away. A fast "no" for some people is better than a slow "no" for everyone. Dropping requests that have waited too long does the same job.</dd>
+                    <dt>Cancel abandoned work</dt>
+                    <dd>Skip requests whose client has already given up. Otherwise the system spends its capacity on answers nobody is waiting for. This is the idea behind deadline propagation.</dd>
+                    <dt>Metastable failure</dt>
+                    <dd>A system that stays broken after the original trigger has gone, because its own reactions (retries, long queues, wasted work) keep it overloaded. The fix is to break that feedback loop. Removing the trigger is not enough.</dd>
+                </dl>
+            </details>
+            <details class="learn">
+                <summary>How this model works, and where it is wrong</summary>
+                <ul>
+                    <li>It is a discrete-event simulation. New requests arrive at random, wait for an API worker, then wait for a dependency server. Service times are random (exponential) around the averages you set.</li>
+                    <li>An API worker stays busy until the dependency answers or the API gives up. Clients retry as soon as an attempt fails, unless you add backoff.</li>
+                    <li>"Users served" counts each request by the second it arrived and asks whether it was eventually answered in time, retries included. Recovery means at least 90% were served for the rest of the run.</li>
+                    <li>The same random seed gives the same arrivals, so a baseline and a changed run see the same traffic.</li>
+                    <li>It is one API and one dependency. There is no CPU, memory, network, or autoscaling, and real systems have many more feedback loops. Use it to build intuition about direction and shape. Do not use the numbers to plan capacity.</li>
+                </ul>
+            </details>
+        </section>
+    </main>
+
+    <footer class="wrap foot">
+        <p>This page makes no network requests and stores nothing. The setup is kept only in the link you copy.</p>
+    </footer>
+
+    <script src="sim.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
