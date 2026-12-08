@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--
+        This page makes no network requests. The policy below forbids them.
+        Scripts and styles come only from this site.
+    -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+    <title>Why your dashboard lies</title>
+    <meta name="description" content="Four common ways latency numbers mislead: averaged percentiles, missing slow requests, many calls in parallel, and histogram buckets. Each is reproduced with exact maths or a documented example, with built-in self-checks.">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236366f1'/%3E%3Cpath d='M5 24 11 12 16 19 21 8 27 20' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+        <div class="wrap">
+            <h1>Why your dashboard lies</h1>
+            <p class="lead">Latency numbers look exact, but four common ways of calculating them quietly mislead. Each is reproduced here with exact maths or an example from the documentation of the tools themselves, and the page can check its own work.</p>
+        </div>
+    </header>
+
+    <nav class="tabs" aria-label="Sections">
+        <div class="wrap">
+            <div role="tablist" class="tablist" id="tablist"></div>
+        </div>
+    </nav>
+
+    <main id="main" class="wrap">
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+
+        <!-- 1 -->
+        <section id="panel-groups" role="tabpanel" aria-labelledby="tab-groups" class="panel">
+            <h2>Averaging percentiles gives the wrong answer</h2>
+            <div class="claim">
+                <div><strong>The dashboard shows</strong><p>The average of each server's 99th percentile, or the same figure averaged over each minute.</p></div>
+                <div><strong>The truth is</strong><p>The 99th percentile of all the requests together. You cannot work that out from the per-group percentiles alone.</p></div>
+            </div>
+            <div class="box">
+                <div class="presets" id="g-presets" role="group" aria-label="Examples"></div>
+                <p id="g-blurb" class="hint"></p>
+                <div class="tablewrap"><table id="g-table" class="inputs"></table></div>
+                <div class="row2">
+                    <div class="field"><label for="g-q">Percentile to compare</label><select id="g-q"></select></div>
+                    <div class="field"><button type="button" id="g-reseed">Draw new random requests</button></div>
+                </div>
+            </div>
+            <div class="box">
+                <h3>Results</h3>
+                <p id="g-summary" class="verdict"></p>
+                <div class="tablewrap"><table id="g-results"></table></div>
+                <div id="g-chart" class="chart"></div>
+                <h3>Averages behave differently</h3>
+                <div class="tablewrap"><table id="g-means"></table></div>
+                <p class="hint">A traffic-weighted average of means is exactly the overall mean, so averaging averages is fine when each group is weighted by its traffic. Percentiles do not work that way.</p>
+            </div>
+            <div class="box">
+                <h3>Proof by example</h3>
+                <p>The two scenarios below have the same request counts and the same 99th percentile in each group. Their overall 99th percentiles differ. So no formula that only sees the per-group percentiles and counts can be right.</p>
+                <div class="tablewrap"><table id="g-counter"></table></div>
+            </div>
+            <div class="box why">
+                <h3>What to do instead</h3>
+                <p>Keep the distribution, not just one number from it. Count requests into histogram buckets per server and add the counts, then work out the percentile from the total. Histograms add up exactly (the check at the bottom of this page proves it), and sketches such as DDSketch are designed to merge. The Prometheus documentation says that averaging precomputed quantiles "yields statistically nonsensical values".</p>
+            </div>
+        </section>
+
+        <!-- 2 -->
+        <section id="panel-co" role="tabpanel" aria-labelledby="tab-co" class="panel" hidden>
+            <h2>Load tests that wait for a response hide the slow ones</h2>
+            <div class="claim">
+                <div><strong>The tool reports</strong><p>The time each request took from the moment it was sent.</p></div>
+                <div><strong>The truth is</strong><p>Users arrive on their own schedule. Those who arrive during a stall wait for it, and the tool never sent their requests.</p></div>
+            </div>
+            <div class="box">
+                <div id="co-controls" class="knobs"></div>
+                <p class="hint">The server handles one request at a time and freezes completely during the stall, for example during a long pause or a network blip. The "naive" client sends its next request when the previous response arrives, or at its planned spacing, whichever is later.</p>
+            </div>
+            <div class="box">
+                <h3>Results</h3>
+                <p id="co-summary" class="verdict"></p>
+                <div class="tablewrap"><table id="co-results"></table></div>
+                <p id="co-check" class="hint"></p>
+                <h3>Latency over time</h3>
+                <div id="co-time" class="chart"></div>
+                <h3>Percentile distribution</h3>
+                <div id="co-dist" class="chart"></div>
+            </div>
+            <div class="box why">
+                <h3>What to do instead</h3>
+                <p>Measure each request from the time it <em>should</em> have been sent, as wrk2 does. Its documentation describes the problem as the load generator "coordinating with the server to avoid measurement during high latency periods". If you cannot change the tool, HdrHistogram can add the missing values when you know the expected interval between requests (the "corrected" column). That correction is an approximation: it assumes the stall blocked every request equally and ignores the queue draining afterwards, which is why it lands near the truth but not on it.</p>
+            </div>
+        </section>
+
+        <!-- 3 -->
+        <section id="panel-fan" role="tabpanel" aria-labelledby="tab-fan" class="panel" hidden>
+            <h2>One slow call in a hundred is a slow request for most users</h2>
+            <div class="claim">
+                <div><strong>The dashboard shows</strong><p>Each service's 99th percentile, which looks fine.</p></div>
+                <div><strong>The truth is</strong><p>A user request that waits for many calls is slow if any one of them is slow, so slow calls pile up.</p></div>
+            </div>
+            <div class="box">
+                <div id="fan-controls" class="knobs"></div>
+            </div>
+            <div class="box">
+                <h3>Results</h3>
+                <p id="fan-summary" class="verdict"></p>
+                <div class="tablewrap"><table id="fan-results"></table></div>
+                <div id="fan-chart" class="chart"></div>
+                <h3>How slow is a typical user request?</h3>
+                <div class="tablewrap"><table id="fan-latency"></table></div>
+                <p id="fan-note" class="hint"></p>
+            </div>
+            <div class="box why">
+                <h3>What to do instead</h3>
+                <p>Measure the latency of the whole user request, not only its parts, and set targets on that. Reduce how many calls a request waits for, or use the techniques in the paper, such as hedged requests (send a second copy to another replica after a short delay and use whichever answers first) and tied requests. This calculation assumes each call is independently slow. If slowness is shared, for example one overloaded database behind every call, the numbers change.</p>
+            </div>
+        </section>
+
+        <!-- 4 -->
+        <section id="panel-hist" role="tabpanel" aria-labelledby="tab-hist" class="panel" hidden>
+            <h2>Histogram percentiles are estimates, and buckets set the error</h2>
+            <div class="claim">
+                <div><strong>The dashboard shows</strong><p>A single precise-looking 95th or 99th percentile calculated from a histogram.</p></div>
+                <div><strong>The truth is</strong><p>The value is interpolated inside a bucket. The real value can be anywhere in that bucket.</p></div>
+            </div>
+            <div class="box">
+                <div class="presets" id="h-presets" role="group" aria-label="Examples"></div>
+                <p id="h-blurb" class="hint"></p>
+                <div id="h-controls" class="knobs"></div>
+            </div>
+            <div class="box">
+                <h3>Results</h3>
+                <p id="h-summary" class="verdict"></p>
+                <div class="tablewrap"><table id="h-results"></table></div>
+                <div id="h-chart" class="chart"></div>
+                <h3>Service level objective check</h3>
+                <p id="h-slo-text"></p>
+            </div>
+            <div class="box why">
+                <h3>What to do instead</h3>
+                <p>Put a bucket boundary exactly at your objective, such as 300 ms. Counting requests at or below a boundary is exact, and the Prometheus documentation describes this as the way to get an accurate result when you know the objective in advance (at the cost of changing the instrumentation if the objective changes). Use finer buckets around the values you care about. Read any percentile together with the width of its bucket.</p>
+            </div>
+        </section>
+
+        <!-- 5 -->
+        <section id="panel-check" role="tabpanel" aria-labelledby="tab-check" class="panel" hidden>
+            <h2>How do we know this is right?</h2>
+            <div class="box">
+                <h3>What is proven, what is documented, what is modelled</h3>
+                <ul class="plain">
+                    <li><strong>Proven by maths.</strong> You cannot get the 99th percentile of a combined set from the 99th percentiles of its parts (see the counterexample on the first tab). The chance that at least one of N independent calls is slow is 1 − (1 − p)<sup>N</sup>. The slowest of N identical calls has its p-th percentile at the p<sup>1/N</sup> percentile of a single call.</li>
+                    <li><strong>Documented by the tools.</strong> The Prometheus algorithm and its worked examples, the HdrHistogram correction and the wrk2 measurement method are taken from their published source code and documentation (listed below). The numbers in those examples are reproduced exactly.</li>
+                    <li><strong>Published research.</strong> The fan-out figures come from Dean and Barroso, "The Tail at Scale" (Communications of the ACM, 2013).</li>
+                    <li><strong>Modelled here.</strong> The generated request times are synthetic. The server stall is a simplified one-request-at-a-time model. These show the mechanism and its size under stated assumptions. They do not predict your system.</li>
+                </ul>
+            </div>
+            <div class="box">
+                <div class="row-head">
+                    <h3>Self-checks you can run</h3>
+                    <button type="button" id="run-checks" class="primary">Run all checks</button>
+                </div>
+                <p id="check-summary" class="verdict"></p>
+                <div class="tablewrap"><table id="check-table"></table></div>
+                <p class="hint">Each row recomputes a known result using the same code that drives the other tabs. That is a check of the code against published results, but code checking itself can share its own mistakes. For an independent check, press the button below to download the values this page computes, then run <code>python3 verification/verify.py dashboard-lies-values.json</code> from the repository. The script recomputes them with separate code that uses only Python's standard library (82 comparisons; all matched when this page was built).</p>
+                <div class="btns"><button type="button" id="export-values">Download values for the independent check</button></div>
+            </div>
+            <div class="box">
+                <h3>Sources</h3>
+                <ol class="sources">
+                    <li>Jeffrey Dean and Luiz André Barroso. "The Tail at Scale". <em>Communications of the ACM</em> 56(2), 74 to 80, February 2013. <a href="https://doi.org/10.1145/2408776.2408794" rel="noopener">doi:10.1145/2408776.2408794</a>. Source of the 63% (100 servers, 1% slow) and "almost one in five" (2,000 servers, 1 in 10,000 slow) examples, and of hedged and tied requests.</li>
+                    <li>Gil Tene. wrk2, README section "A note about wrk2's latency measurement technique". <a href="https://github.com/giltene/wrk2" rel="noopener">github.com/giltene/wrk2</a>. Describes coordinated omission and measuring latency from the intended send time.</li>
+                    <li>HdrHistogram. <code>AbstractHistogram.recordValueWithExpectedInterval</code>. <a href="https://github.com/HdrHistogram/HdrHistogram" rel="noopener">github.com/HdrHistogram/HdrHistogram</a>. The correction that adds the missing values, implemented as in the source.</li>
+                    <li>Prometheus documentation, "Histograms and summaries". <a href="https://prometheus.io/docs/practices/histograms/" rel="noopener">prometheus.io/docs/practices/histograms</a>. States that quantiles cannot be aggregated, that histogram quantiles are estimates, and gives the 295 ms and 443 ms examples.</li>
+                    <li>Prometheus source, <code>BucketQuantile</code> in <code>promql/quantile.go</code>. <a href="https://github.com/prometheus/prometheus/blob/main/promql/quantile.go" rel="noopener">github.com/prometheus/prometheus</a>. The interpolation algorithm, ported to this page.</li>
+                    <li>Prometheus Go client, <code>DefBuckets</code>. <a href="https://github.com/prometheus/client_golang" rel="noopener">github.com/prometheus/client_golang</a>. The default bucket list used on the fourth tab.</li>
+                    <li>Charles Masson, Jee E. Rim, Homin K. Lee. "DDSketch: A fast and fully-mergeable quantile sketch with relative-error guarantees". <em>PVLDB</em> 12(12), 2195 to 2205, 2019. <a href="https://doi.org/10.14778/3352063.3352135" rel="noopener">doi:10.14778/3352063.3352135</a>. An example of a quantile summary built so that summaries can be merged.</li>
+                </ol>
+            </div>
+            <div class="box">
+                <h3>Limits</h3>
+                <ul class="plain">
+                    <li>Real latency data is rarely as tidy as the lognormal data generated here. The mechanisms hold for any data. The size of the errors depends on yours.</li>
+                    <li>The percentile definition is "nearest rank", the same as HdrHistogram reports. Other definitions differ slightly on small samples.</li>
+                    <li>The stall model has one server and one client. It reproduces the mechanism and the closed-form result, not the behaviour of a whole system.</li>
+                    <li>Histogram results here follow Prometheus classic histograms. Native histograms and other tools interpolate differently.</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <footer class="wrap foot">
+        <p>This page makes no network requests and stores nothing. All requests and results are generated in your browser with a seeded random number generator, so the same settings always give the same numbers.</p>
+    </footer>
+
+    <script src="lab.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
