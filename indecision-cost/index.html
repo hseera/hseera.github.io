@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--
+        This page makes no network requests. The policy below forbids them.
+        Scripts and styles come only from this site.
+    -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+    <title>The cost of a meeting with no decision</title>
+    <meta name="description" content="A just-for-fun calculator. Put a number on meetings that end without a decision. Enter who was in the room and what a day of waiting costs, and see what indecision costs, then check whether the next meeting is ready to decide.">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236366f1'/%3E%3Cpath d='M16 7v9l6 4' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+        <div class="wrap">
+            <p class="back"><a href="../">&larr; Home</a></p>
+            <h1>The cost of a meeting with no decision</h1>
+            <p class="lead">Six people, an hour, and the meeting ends with "let's take this offline". Then it happens again next week. Enter who was in the room and what a day of waiting costs you, and see what the lack of a decision adds up to. Then check whether the next meeting is ready to decide.</p>
+            <p class="fun"><strong>Just for fun.</strong> This is a light-hearted calculator, not research and not advice. The numbers are only as good as what you type in.</p>
+        </div>
+    </header>
+
+    <main id="main" class="wrap">
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+
+        <section class="box" aria-labelledby="h-meet">
+            <div class="row-head">
+                <h2 id="h-meet">1. The meetings</h2>
+                <div class="field inline">
+                    <label for="preset">Start from an example</label>
+                    <select id="preset"></select>
+                </div>
+            </div>
+            <p class="hint" id="preset-note"></p>
+            <div id="inputs" class="grid"></div>
+        </section>
+
+        <section class="box" aria-labelledby="h-res">
+            <h2 id="h-res">2. What it costs</h2>
+            <div id="results"></div>
+            <div id="chart-wrap"></div>
+        </section>
+
+        <section class="box" aria-labelledby="h-cmp">
+            <h2 id="h-cmp">3. Fast decisions and slow ones</h2>
+            <p class="hint">The same rates and the same cost of waiting, applied to three ways of working. Only the number of people, the length, the number of meetings and the gap between them change.</p>
+            <div id="compare"></div>
+        </section>
+
+        <section class="box" aria-labelledby="h-ready">
+            <h2 id="h-ready">4. Is the next meeting ready to decide?</h2>
+            <p class="hint">Meetings with no decision often lack the same few things. Fill in what you have, and send the result with the invite. Nothing here is stored or sent.</p>
+            <div id="ready-inputs" class="grid"></div>
+            <p id="ready-verdict" class="verdict" role="status" aria-live="polite"></p>
+            <div class="field">
+                <label for="agenda-out">Text for the invite</label>
+                <textarea id="agenda-out" rows="7" readonly></textarea>
+            </div>
+            <div class="row2">
+                <button type="button" id="copy" class="primary">Copy text</button>
+                <span id="copy-status" class="hint" role="status" aria-live="polite"></span>
+            </div>
+        </section>
+
+        <section class="box" aria-labelledby="h-how">
+            <h2 id="h-how">How it is calculated</h2>
+            <ul class="plain">
+                <li><strong>One meeting.</strong> People &times; (cost per day &divide; working hours in a day) &times; hours. Hours is the meeting length plus prep plus refocus time, for each person. With a low and a high daily cost, every figure is a range. Five people at $400 to $800 a day for one hour, in an 8-hour day, cost $250 to $500.</li>
+                <li><strong>Meetings with no decision.</strong> Each one is counted at the cost of one meeting. The meeting that finally decides is not counted as indecision. It is shown separately.</li>
+                <li><strong>Waiting.</strong> Meetings with no decision &times; working days between them &times; the cost of one working day without a decision. You supply that last figure. It might be a blocked team, a price that rises, or a project that slips.</li>
+                <li><strong>Over time.</strong> The graph holds the first meeting on day 0 and each later meeting one gap after the last. Each meeting adds a step. Between meetings, cost rises every working day by the figure you entered. The line ends on the day the decision is made, at the total in the table. The shaded band runs from the low to the high daily cost.</li>
+                <li><strong>One more round.</strong> One more meeting plus one more gap of waiting.</li>
+                <li><strong>Refocus time.</strong> Starts at 0. How long it takes people to get back into their work after a meeting is debated, so this page does not assume a figure.</li>
+            </ul>
+        </section>
+
+        <section class="box" aria-labelledby="h-limits">
+            <h2 id="h-limits">The fine print</h2>
+            <ul class="plain">
+                <li><strong>A meeting with no decision is not always wasted.</strong> It may build shared understanding or surface a risk. This page counts meetings where a decision was expected and did not happen.</li>
+                <li><strong>Deciding fast is not always better.</strong> A quick, wrong and hard-to-undo decision can cost far more than a few meetings. Compare the cost of waiting with the cost of getting it wrong, especially when the decision cannot be reversed.</li>
+                <li><strong>Pay is not value.</strong> Salary and on-costs measure what the time costs, not what it could have produced.</li>
+                <li><strong>The cost of waiting is your estimate.</strong> The page does not know your situation. Try a low and a high figure.</li>
+                <li><strong>The three ways of working are illustrations.</strong> They are not benchmarks of real startups or enterprises.</li>
+            </ul>
+        </section>
+
+        <section class="box" aria-labelledby="h-check">
+            <h2 id="h-check">Check the maths</h2>
+            <p class="hint">These checks run in your browser against values worked out by hand. A separate Python script in <code>verification/</code> recomputes hundreds more with exact fractions. See VERIFICATION.md in the repository.</p>
+            <p id="check-summary" class="verdict"></p>
+            <div class="tablewrap"><table id="check-table"></table></div>
+        </section>
+
+        <p class="foot">Just for fun, and not advice. This is a personal project and not the view of any employer. Nothing is sent or stored. Everything runs in this page.</p>
+    </main>
+
+    <script src="calc.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
