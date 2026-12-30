@@ -194,6 +194,26 @@
                     </div>
                 </article>
 
+                <article class="card">
+                    <img src="chaos-lab.jpg" width="1054" height="632" loading="lazy" alt="Chaos Lab during a retry storm, with latency climbing to almost four seconds, a queue wait of 2.5 seconds on average, and the trace list showing a request that spent 3.3 seconds waiting before any work started">
+                    <div class="card-body">
+                        <h3>Chaos Lab</h3>
+                        <p>A small service compiled to WebAssembly runs in a worker in your browser. Starve it of memory, stall its database reads, throttle its CPU or make its frame loop drop frames, and watch each request or frame appear as an OpenTelemetry-style trace with a waterfall, plus a flamegraph of where the time goes.</p>
+                        <ul class="tags" aria-label="Highlights">
+                            <li>WebAssembly</li>
+                            <li>Memory pressure</li>
+                            <li>I/O stalls and retries</li>
+                            <li>CPU throttling</li>
+                            <li>Dropped frames</li>
+                            <li>OTLP export</li>
+                        </ul>
+                        <p>Eight scenarios with things to try, such as a retry storm and a memory leak. Faults are injected at the edge of the sandbox, and the page says what is real and what is simulated. Includes 29 engine checks, and the page checks every trace it receives. Runs entirely in your browser, makes no network requests and stores nothing.</p>
+                        <div class="actions">
+                            <a class="btn primary" href="chaos-lab/">Break something</a>
+                        </div>
+                    </div>
+                </article>
+
                 <!--
                     To add another project, copy an <article> above, or use this smaller card:
 
