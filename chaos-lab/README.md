@@ -19,18 +19,29 @@ Run a small service compiled to WebAssembly in a worker, break it on purpose, an
 ## What is real and what is not
 Read the "What is real and what is simulated" section on the page. In short: the WebAssembly, the worker, the timings and the memory limit are real. Faults are injected at the host boundary of the sandbox, CPU throttling is cooperative, and the flamegraph is built from reported spans, not from a sampling profiler. There is no network and no real database.
 
+## Help built into the page
+- **Guided tour.** Ten steps, from the healthy baseline through a slow database, a short timeout, a retry storm and its fix, a memory leak and CPU starvation, to the frame loop with jank and throttling. Each step says what to do, what to look at and what it means. Steps after the first change the running test, so you see the effect (and the recovery) on the same charts.
+- **Status line.** Above the charts (and inside the tour) a sentence explains in plain words what the live numbers mean, for example "Requests are queuing" with the likely cause from your settings and one thing to try.
+- **"?" on every setting** (what it is, what it does, a thing to try), **"How to read this" under every chart, the traces and the flamegraph**, an explanation of each headline number, a "what you should see" list for each scenario, and a glossary.
+- The wording lives in `guide.js`, separate from the interface.
+
 ## Run locally
 ```
 python3 -m http.server 8000
 ```
-Then open http://localhost:8000/. Browsers do not start workers from a file opened directly. Stalls and throttling keep one CPU core busy, so press Stop when you are done.
+Then open http://localhost:8000/. If you open `index.html` as a file instead, Edge and Chrome refuse to start the worker, so the page falls back to running the same engine on the main thread (the page can freeze briefly during stalls and throttling, and it says so). Firefox allows workers from a file. Stalls and throttling keep one CPU core busy, so press Stop when you are done.
 
 ## Tests
-`tests/engine-tests.js` drives the engine without a browser and checks 29 things: trace structure, same seed gives the same choices, stall and timeout and retry behaviour, OOM and restart, the CPU throttle ratio, queue wait, frame timing, and input clamping.
+Two test files run without a browser, on any JavaScript engine that has WebAssembly:
 ```
 /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc tests/engine-tests.js
+/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc tests/guide-tests.js
 ```
-(or `node tests/engine-tests.js`). The page also checks every trace it receives (one root, children inside parents, durations that add up) and reports the result under "Keep or share a run".
+(or `node tests/engine-tests.js` and `node tests/guide-tests.js`).
+- `engine-tests.js` (29 checks): trace structure, same seed gives the same choices, stall and timeout and retry behaviour, OOM and restart, the CPU throttle ratio, queue wait, frame timing, and input clamping.
+- `guide-tests.js` (141 checks): every setting has help, the tour only uses valid settings and keeps them inside their limits, and the status line says the right thing for each situation.
+
+The page also checks every trace it receives (one root, children inside parents, durations that add up) and reports the result under "Keep or share a run".
 
 ## Privacy
 No network requests (a Content Security Policy forbids them), nothing stored, nothing loaded from another site.
@@ -39,5 +50,6 @@ No network requests (a Content Security Policy forbids them), nothing stored, no
 - `index.html`, `style.css`, `app.js`: the interface, charts, waterfall and flamegraph.
 - `worker.js`: hosts the workload off the main thread.
 - `engine.js`: runs the workload and injects the faults. No DOM access.
+- `guide.js`: the plain-English help, tour, expectations, glossary and the status-line logic. No DOM access.
 - `wasm.js`: a small WebAssembly assembler and the two workload modules, built from opcodes in the browser. There is no compiler and no build step.
 - `tests/`: the engine tests.
