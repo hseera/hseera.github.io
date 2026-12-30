@@ -26,11 +26,32 @@
     </header>
 
     <main id="main" class="wrap">
+        <section aria-labelledby="h-tour" class="box tour">
+            <h2 id="h-tour">New here? Take the guided tour</h2>
+            <p class="hint">Ten short steps, about five minutes. Each one changes a single thing, tells you what to look at, and explains what it means. Every chart, number and setting on this page also has a "?" or a "How to read this" note, and there is a glossary at the bottom.</p>
+            <div class="tourbar"><span id="tourStep"></span><span id="tourDots" class="dots" aria-hidden="true"></span></div>
+            <h3 id="tourTitle" class="tt"></h3>
+            <p id="tourDo"></p>
+            <div class="btns">
+                <button id="tourApply" type="button" class="primary">Apply this step</button>
+                <button id="tourPrev" type="button">Back</button>
+                <button id="tourNext" type="button">Next step</button>
+                <a href="#h-live" class="jump">Jump to the charts</a>
+            </div>
+            <div id="tourLive" class="verdict idle" role="status"><b></b><p></p></div>
+            <div class="tcols">
+                <div><h4>What to look at</h4><ul id="tourLook"></ul></div>
+                <div><h4>What it means</h4><p id="tourMeans"></p></div>
+            </div>
+        </section>
+
         <section aria-labelledby="h-scn" class="box">
             <h2 id="h-scn">1. Pick a scenario</h2>
             <div id="presets" class="presets" role="group" aria-label="Scenarios"></div>
             <p id="blurb" class="blurb"></p>
             <ul id="tryit" class="tryit"></ul>
+            <h3 id="expectH" class="sub hidden">What you should see (roughly, it varies by machine)</h3>
+            <ul id="expect" class="tryit"></ul>
         </section>
 
         <section aria-labelledby="h-flt" class="box">
@@ -50,19 +71,24 @@
 
         <section aria-labelledby="h-live" class="box">
             <h2 id="h-live">3. Watch it live</h2>
+            <div id="verdict" class="verdict idle" role="status"><b></b><p></p><p class="tip"></p></div>
+            <p class="hint"><a href="#h-tour">Back to the guided tour</a></p>
             <div id="kpis" class="kpis"></div>
+            <details class="mini"><summary>What do these numbers mean?</summary><dl id="kpiHelp" class="gl"></dl></details>
             <div class="charts">
                 <div class="chart">
                     <h3 id="t-lat">Latency</h3>
                     <p id="d-lat"></p>
                     <canvas id="c-lat" class="c"></canvas>
                     <div class="legend" id="l-lat"></div>
+                    <details class="mini"><summary>How to read this chart</summary><div id="hw-lat" class="hw"></div></details>
                 </div>
                 <div class="chart">
                     <h3 id="t-out">Outcomes</h3>
                     <p id="d-out"></p>
                     <canvas id="c-out" class="c"></canvas>
                     <div class="legend" id="l-out"></div>
+                    <details class="mini"><summary>How to read this chart</summary><div id="hw-out" class="hw"></div></details>
                 </div>
                 <div class="chart">
                     <h3 id="t-res">Memory</h3>
@@ -70,6 +96,7 @@
                     <canvas id="c-res" class="c"></canvas>
                     <canvas id="frameView" width="320" height="180" class="hidden" aria-label="Particles drawn by the workload"></canvas>
                     <div class="legend" id="l-res"></div>
+                    <details class="mini"><summary>How to read this chart</summary><div id="hw-res" class="hw"></div></details>
                 </div>
             </div>
         </section>
@@ -83,6 +110,7 @@
                 <button id="f-new" type="button" aria-pressed="false">Latest</button>
                 <button id="unpin" type="button" class="hidden">Follow the slowest</button>
             </div>
+            <details class="mini"><summary>How to read a trace</summary><div id="hw-wf" class="hw"></div></details>
             <div class="split">
                 <div id="tlist" class="tlist" aria-live="off"></div>
                 <div>
@@ -95,6 +123,7 @@
         <section aria-labelledby="h-flm" class="box">
             <h2 id="h-flm">5. Where the time goes</h2>
             <p class="hint">All traces from the last 10 seconds merged into one flamegraph. Width is total time. The root is on top and each row down is a child span. Hover for numbers.</p>
+            <details class="mini"><summary>How to read a flamegraph</summary><div id="hw-fl" class="hw"></div></details>
             <canvas id="c-fl"></canvas>
             <ol id="flameList" class="flameList"></ol>
         </section>
@@ -109,6 +138,10 @@
             <p id="inv" class="hint"></p>
         </section>
 
+        <details class="box learn">
+            <summary>Glossary: plain-English meanings</summary>
+            <dl id="gloss" class="gl"></dl>
+        </details>
         <details class="box learn">
             <summary>What is real and what is simulated</summary>
             <ul>
@@ -142,6 +175,7 @@
     </main>
     <footer class="wrap"><p>Built for learning, and not a load testing tool. Every figure is for this browser tab on this machine.</p></footer>
     <div id="tip" role="tooltip"></div>
+    <script src="guide.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
