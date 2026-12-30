@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
+  const G = window.ChaosGuide;
 
   const DEF = {
     workload: 'api', rate: 10, seed: 1, memMB: 4, leakKB: 0, allocKB: 64, hitPct: 70,
@@ -203,12 +204,22 @@
       const why = document.createElement('p'); why.className = 'why'; why.textContent = g.why; fs.appendChild(why);
       g.items.forEach((it) => {
         const row = document.createElement('div'); row.className = 'field'; row.dataset.wl = it.wl || g.wl;
+        const lr = document.createElement('div'); lr.className = 'labrow';
         const lab = document.createElement('label'); lab.htmlFor = 'k-' + it.k; lab.textContent = it.label;
+        const qb = document.createElement('button'); qb.type = 'button'; qb.className = 'q'; qb.textContent = '?';
+        qb.setAttribute('aria-expanded', 'false'); qb.setAttribute('aria-controls', 'h-' + it.k); qb.setAttribute('aria-label', 'What does "' + it.label + '" do?');
+        const help = document.createElement('div'); help.className = 'help hidden'; help.id = 'h-' + it.k;
+        const H = G.KNOBS[it.k];
+        [['What it is: ', H.what], ['What it does: ', H.effect], ['Try this: ', H.try]].forEach(([h, txt]) => {
+          const p = document.createElement('p'); const s = document.createElement('strong'); s.textContent = h; p.append(s, txt); help.appendChild(p);
+        });
+        qb.addEventListener('click', () => { help.classList.toggle('hidden'); qb.setAttribute('aria-expanded', String(!help.classList.contains('hidden'))); });
+        lr.append(lab, qb);
         const out = document.createElement('output'); out.id = 'o-' + it.k;
         const inp = document.createElement('input'); inp.type = 'range'; inp.id = 'k-' + it.k;
         inp.min = it.min; inp.max = it.max; inp.step = it.step || 1;
         inp.addEventListener('input', () => { setKnob(it.k, +inp.value, true); });
-        row.append(lab, out, inp); fs.appendChild(row);
+        row.append(lr, out, inp, help); fs.appendChild(row);
       });
       root.appendChild(fs);
     });
@@ -221,7 +232,12 @@
       sendCfg();
       if (S.running) {
         const t = performance.now();
-        if (!S.markAt[k] || t - S.markAt[k] > 1500) { S.markAt[k] = t; S.marks.push({ t: S.now, label: k + ' = ' + v + unitOf(k) }); }
+        if (!S.markAt[k] || t - S.markAt[k] > 1500) {
+          S.markAt[k] = t;
+          const last = S.marks[S.marks.length - 1];
+          if (last && last.user && S.now - last.t < 1500) last.label = 'Several settings changed';   // one marker for a batch of changes
+          else S.marks.push({ t: S.now, label: k + ' = ' + v + unitOf(k), user: true });
+        }
       }
     }
   }
@@ -250,10 +266,45 @@
       ['Requests per second', 'Requests that succeeded and requests that failed, by the second they finished.', [[GOOD, 'ok'], [BAD, 'failed']]],
       ['WebAssembly memory', 'Memory the workload has grown to, against its limit (dashed).', [['#c4b5fd', 'memory'], ['#f87171', 'limit']]],
     ];
+    const CH = G.CHARTS[fr ? 'frames' : 'api'];
+    ['lat', 'out', 'res'].forEach((id) => fillHelp($('hw-' + id), CH[id]));
+    const kd = $('kpiHelp'); kd.textContent = '';
+    G.CHARTS.kpis[fr ? 'frames' : 'api'].forEach(([k, v]) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; kd.append(dt, dd); });
     ['lat', 'out', 'res'].forEach((id, i) => {
       $('t-' + id).textContent = L[i][0]; $('d-' + id).textContent = L[i][1];
       const lg = $('l-' + id); lg.textContent = '';
       L[i][2].forEach(([c, t]) => { const s = document.createElement('span'); const ic = document.createElement('i'); ic.style.background = c; s.append(ic, t); lg.appendChild(s); });
+    });
+  }
+
+  function fillHelp(el, h) {
+    el.textContent = '';
+    const p = document.createElement('p'); p.textContent = h.what; el.appendChild(p);
+    const hp = document.createElement('p'); const s = document.createElement('span'); s.className = 'ok'; s.textContent = 'Healthy: '; hp.append(s, h.healthy); el.appendChild(hp);
+    const lp = document.createElement('p'); lp.textContent = 'What to look for:'; el.appendChild(lp);
+    const ul = document.createElement('ul'); h.watch.forEach((w) => { const li = document.createElement('li'); li.textContent = w; ul.appendChild(li); }); el.appendChild(ul);
+  }
+
+  // ---------- plain-English status line ----------
+  function guideStats() {
+    const w = win(5), n = w.length, secs = Math.max(0.1, Math.min(5, S.now / 1000)), lat = w.map((t) => t.lat).sort((a, b) => a - b);
+    const o = { running: S.running, wl: S.cfg.workload, n, secs, p50: pct(lat, 0.5), p95: pct(lat, 0.95), errPct: 0, qw: 0, memPct: 0, oomN: 0, restartN: 0, retryN: 0, timeoutN: 0, ioErrN: 0, stallN: 0, jankN: 0, fps: n / secs, latePct: 0, cfg: S.cfg };
+    if (!n) return o;
+    o.latePct = o.errPct = 100 * w.filter(isBad).length / n;
+    if (w[0].k === 'api') { o.qw = w.reduce((a, t) => a + t.qw, 0) / n; const l = w[n - 1]; o.memPct = l.lim ? l.mem / l.lim : 0; }
+    w.forEach((t) => t.spans.forEach((sp) => {
+      sp.ev.forEach((e) => { if (e.n.indexOf('oom') === 0) o.oomN++; else if (e.n === 'retry') o.retryN++; else if (e.n.indexOf('restart') === 0) o.restartN++; });
+      if (sp.n === 'io.read') { const oc = sp.a['io.outcome']; if (oc === 'timeout') o.timeoutN++; else if (oc === 'error') o.ioErrN++; if (sp.a['io.stall_ms']) o.stallN++; }
+      if (sp.n === 'jank.injected') o.jankN++;
+    }));
+    return o;
+  }
+  function drawVerdict() {
+    const d = G.diagnose(guideStats());
+    [['verdict', true], ['tourLive', false]].forEach(([id, full]) => {
+      const el = $(id), k = el.children; el.className = 'verdict ' + d.level;
+      k[0].textContent = d.head; k[1].textContent = d.body;
+      if (full && k[2]) k[2].textContent = d.tip ? 'Try: ' + d.tip : '';
     });
   }
 
@@ -494,19 +545,54 @@
       b.addEventListener('click', () => applyPreset(p.id, true)); box.appendChild(b);
     });
   }
+  function setExpect(id) {
+    const ul = $('expect'); ul.textContent = ''; const ex = id && G.EXPECT[id];
+    $('expectH').classList.toggle('hidden', !ex);
+    (ex || []).forEach((t) => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+  }
+  function unpressPresets() { presetId = ''; PRESETS.forEach((q) => $('p-' + q.id).setAttribute('aria-pressed', 'false')); }
+  // ----- guided tour -----
+  let tourI = 0;
+  function tourTarget(i) {
+    let from = i; while (from > 0 && !G.TOUR[from].fresh) from--;
+    const t = Object.assign({}, DEF, { seed: S.cfg.seed });
+    for (let j = from; j <= i; j++) Object.assign(t, G.TOUR[j].cfg);
+    return t;
+  }
+  function showTour() {
+    const s = G.TOUR[tourI], n = G.TOUR.length;
+    $('tourStep').textContent = 'Step ' + (tourI + 1) + ' of ' + n;
+    const dots = $('tourDots'); dots.textContent = '';
+    G.TOUR.forEach((_, i) => { const d = document.createElement('i'); d.className = i < tourI ? 'done' : i === tourI ? 'now' : ''; dots.appendChild(d); });
+    $('tourTitle').textContent = s.title; $('tourDo').textContent = s.do;
+    const ul = $('tourLook'); ul.textContent = ''; s.look.forEach((x) => { const li = document.createElement('li'); li.textContent = x; ul.appendChild(li); });
+    $('tourMeans').textContent = s.means;
+    $('tourApply').textContent = s.fresh ? 'Apply and start' : 'Apply to the running test';
+    $('tourPrev').disabled = tourI === 0; $('tourNext').disabled = tourI === n - 1;
+  }
+  function applyTour() {
+    const s = G.TOUR[tourI], target = tourTarget(tourI);
+    const live = !s.fresh && S.running && S.cfg.workload === target.workload;
+    unpressPresets(); setExpect('');
+    $('blurb').textContent = 'Guided tour, step ' + (tourI + 1) + ': ' + s.title + '.'; $('tryit').textContent = '';
+    if (live) {
+      Object.keys(target).forEach((k) => { if (k !== 'workload' && k !== 'seed' && target[k] !== S.cfg[k]) setKnob(k, target[k], true); });
+      syncKnobs();
+      setStatus('Step applied to the running test. Watch the charts for the next 10 to 20 seconds.', '');
+    } else { S.cfg = target; syncKnobs(); start(); }
+  }
   function applyPreset(id, run) {
     const p = PRESETS.find((x) => x.id === id); presetId = id;
     S.cfg = Object.assign({}, DEF, p.cfg, { seed: S.cfg.seed });
     PRESETS.forEach((q) => $('p-' + q.id).setAttribute('aria-pressed', String(q.id === id)));
-    $('blurb').textContent = p.blurb;
+    $('blurb').textContent = p.blurb; setExpect(id);
     const ul = $('tryit'); ul.textContent = ''; p.tryit.forEach((t) => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
     syncKnobs();
     if (run) start();
   }
   function setWorkload(w) {
     if (S.cfg.workload === w) return;
-    S.cfg.workload = w; presetId = '';
-    PRESETS.forEach((q) => $('p-' + q.id).setAttribute('aria-pressed', 'false'));
+    S.cfg.workload = w; unpressPresets(); setExpect('');
     syncKnobs();
     if (S.running) start();
   }
@@ -515,7 +601,7 @@
   function refresh() {
     S.tick++;
     drawKpis(); drawCharts();
-    if (S.tick % 4 === 0 || !S.running) { drawList(); drawWaterfall(); drawFlame(); }
+    if (S.tick % 4 === 0 || !S.running) { drawList(); drawWaterfall(); drawFlame(); drawVerdict(); }
     const inv = $('inv');
     inv.className = 'hint inv' + (S.bad ? ' bad' : '');
     inv.textContent = S.checked ? ('Trace checks: ' + S.checked.toLocaleString() + ' traces checked for parent and child spans nesting and adding up, ' + (S.bad ? S.bad + ' with problems (first: ' + S.badMsg + ').' : 'no problems.')) : '';
@@ -526,7 +612,13 @@
   buildKnobs(); buildPresets();
   applyPreset('base', false);
   const before = JSON.stringify(S.cfg), auto = readHash(); syncKnobs();
-  if (JSON.stringify(S.cfg) !== before) { presetId = ''; PRESETS.forEach((q) => $('p-' + q.id).setAttribute('aria-pressed', 'false')); $('blurb').textContent = 'Settings loaded from a link. Press Start to run them.'; $('tryit').textContent = ''; }
+  if (JSON.stringify(S.cfg) !== before) { unpressPresets(); setExpect(''); $('blurb').textContent = 'Settings loaded from a link. Press Start to run them.'; $('tryit').textContent = ''; }
+  fillHelp($('hw-wf'), G.CHARTS.waterfall); fillHelp($('hw-fl'), G.CHARTS.flame);
+  { const gl = $('gloss'); G.GLOSSARY.forEach(([k, v]) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; gl.append(dt, dd); }); }
+  showTour();
+  $('tourPrev').addEventListener('click', () => { if (tourI > 0) { tourI--; showTour(); } });
+  $('tourNext').addEventListener('click', () => { if (tourI < G.TOUR.length - 1) { tourI++; showTour(); } });
+  $('tourApply').addEventListener('click', applyTour);
   $('run').addEventListener('click', () => { if (S.running) { stop(); setStatus('Stopped. The charts and traces stay on screen.', ''); } else start(); });
   $('wl-api').addEventListener('click', () => setWorkload('api'));
   $('wl-frames').addEventListener('click', () => setWorkload('frames'));
