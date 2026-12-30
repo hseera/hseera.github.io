@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--
+        This page makes no network requests. The policy below forbids them.
+        Scripts and the worker come only from this site. 'wasm-unsafe-eval' lets the
+        browser compile the small WebAssembly modules this page builds itself.
+    -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+    <title>Chaos Lab: break a WebAssembly service and watch the traces</title>
+    <meta name="description" content="Run a small WebAssembly service in a worker, inject memory pressure, I/O stalls, CPU throttling and dropped frames, and watch OpenTelemetry-style traces and flamegraphs update live. Runs entirely in your browser.">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236366f1'/%3E%3Cpath d='M5 22 10 22 13 8 18 25 21 14 27 14' stroke='white' stroke-width='2.5' fill='none' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+        <div class="wrap">
+            <h1>Chaos Lab</h1>
+            <p class="lead">A small service compiled to WebAssembly runs in a worker in your browser. Starve it of memory, stall its I/O, throttle its CPU or make it drop frames, and watch traces and a flamegraph show what happened. Nothing leaves your machine.</p>
+        </div>
+    </header>
+
+    <main id="main" class="wrap">
+        <section aria-labelledby="h-scn" class="box">
+            <h2 id="h-scn">1. Pick a scenario</h2>
+            <div id="presets" class="presets" role="group" aria-label="Scenarios"></div>
+            <p id="blurb" class="blurb"></p>
+            <ul id="tryit" class="tryit"></ul>
+        </section>
+
+        <section aria-labelledby="h-flt" class="box">
+            <h2 id="h-flt">2. Inject faults</h2>
+            <p class="hint">Change a slider while it runs and the fault applies straight away. A dashed line on the charts marks the moment.</p>
+            <div class="btns">
+                <span class="seg" role="group" aria-label="Workload">
+                    <button id="wl-api" type="button" aria-pressed="true">Request handler</button>
+                    <button id="wl-frames" type="button" aria-pressed="false">Frame loop (60 fps)</button>
+                </span>
+                <button id="run" type="button" class="primary">Start</button>
+                <label class="seedl">Seed <input id="seed" type="number" min="0" max="2147483647" value="1"></label>
+            </div>
+            <p id="status" class="status" role="status"></p>
+            <div id="knobs" class="knobs"></div>
+        </section>
+
+        <section aria-labelledby="h-live" class="box">
+            <h2 id="h-live">3. Watch it live</h2>
+            <div id="kpis" class="kpis"></div>
+            <div class="charts">
+                <div class="chart">
+                    <h3 id="t-lat">Latency</h3>
+                    <p id="d-lat"></p>
+                    <canvas id="c-lat" class="c"></canvas>
+                    <div class="legend" id="l-lat"></div>
+                </div>
+                <div class="chart">
+                    <h3 id="t-out">Outcomes</h3>
+                    <p id="d-out"></p>
+                    <canvas id="c-out" class="c"></canvas>
+                    <div class="legend" id="l-out"></div>
+                </div>
+                <div class="chart">
+                    <h3 id="t-res">Memory</h3>
+                    <p id="d-res"></p>
+                    <canvas id="c-res" class="c"></canvas>
+                    <canvas id="frameView" width="320" height="180" class="hidden" aria-label="Particles drawn by the workload"></canvas>
+                    <div class="legend" id="l-res"></div>
+                </div>
+            </div>
+        </section>
+
+        <section aria-labelledby="h-trc" class="box">
+            <h2 id="h-trc">4. Traces</h2>
+            <p class="hint">Each request (or frame) is one trace, made of spans. The workload reports spans through imported functions, and the host adds attributes and events. Pick a trace to see its waterfall.</p>
+            <div class="btns" role="group" aria-label="Which traces to list">
+                <button id="f-slow" type="button" aria-pressed="true">Slowest, last 15 s</button>
+                <button id="f-bad" type="button" aria-pressed="false">Failed or janky</button>
+                <button id="f-new" type="button" aria-pressed="false">Latest</button>
+                <button id="unpin" type="button" class="hidden">Follow the slowest</button>
+            </div>
+            <div class="split">
+                <div id="tlist" class="tlist" aria-live="off"></div>
+                <div>
+                    <p id="wfInfo" class="hint"></p>
+                    <canvas id="c-wf"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section aria-labelledby="h-flm" class="box">
+            <h2 id="h-flm">5. Where the time goes</h2>
+            <p class="hint">All traces from the last 10 seconds merged into one flamegraph. Width is total time. The root is on top and each row down is a child span. Hover for numbers.</p>
+            <canvas id="c-fl"></canvas>
+            <ol id="flameList" class="flameList"></ol>
+        </section>
+
+        <section aria-labelledby="h-exp" class="box">
+            <h2 id="h-exp">6. Keep or share a run</h2>
+            <div class="btns">
+                <button id="exp" type="button">Download traces (OTLP JSON)</button>
+                <button id="share" type="button">Make a link to these settings</button>
+            </div>
+            <input id="shareOut" class="share hidden" type="text" readonly aria-label="Link to these settings">
+            <p id="inv" class="hint"></p>
+        </section>
+
+        <details class="box learn">
+            <summary>What is real and what is simulated</summary>
+            <ul>
+                <li><strong>Real:</strong> the WebAssembly code runs in a Web Worker, the timings are measured with <code>performance.now()</code>, and the memory limit is a real <code>WebAssembly.Memory</code> maximum. When <code>memory.grow</code> fails, the workload sees it and handles it.</li>
+                <li><strong>Faults are injected at the edge of the sandbox.</strong> WebAssembly cannot do I/O by itself, so every database read goes through a function the page provides, and the page can delay or fail it. That is also why a stall is a real blocked thread (the worker spins for the delay, which uses CPU).</li>
+                <li><strong>CPU throttling is cooperative.</strong> A browser cannot slow a thread down. The workload calls <code>checkpoint()</code> every few microseconds and the host waits there, so the thread runs at the share of time you choose.</li>
+                <li><strong>Dropped frames are measured against a 16.7 ms budget.</strong> A frame that takes longer misses one or more screen refreshes, as it would on a display.</li>
+                <li><strong>The flamegraph comes from spans, not a sampling profiler.</strong> Browsers do not let a page sample a worker's stack, so the workload reports where it is. Anything between spans is not shown.</li>
+                <li><strong>Not simulated or modelled:</strong> a network, a real database, other processes, a garbage collector. The database is a function that waits.</li>
+                <li><strong>Numbers vary by machine and run.</strong> The same seed repeats the random choices (cache hits, which requests stall) but not the timings.</li>
+            </ul>
+        </details>
+        <details class="box learn">
+            <summary>How to read a trace</summary>
+            <ul>
+                <li>The top bar is the whole request. Each bar below it is a step. Bars on the same level run one after another.</li>
+                <li>A <code>queue.wait</code> bar means the request arrived while the worker was still busy. When requests arrive faster than they finish, the queue grows and every request gets slower, even the fast ones.</li>
+                <li>Red bars failed. Diamonds are events inside a span, such as a retry, a cache miss or an out-of-memory failure.</li>
+                <li>With retries on, each attempt is its own <code>io.read</code> bar, so you can see retries multiply the work that a slow dependency causes.</li>
+            </ul>
+        </details>
+        <details class="box learn">
+            <summary>Privacy and limits</summary>
+            <ul>
+                <li>The page makes no network requests, and a Content Security Policy forbids them. Nothing is stored. Nothing is loaded from another site.</li>
+                <li>Open it from a web address (or run <code>python3 -m http.server</code> in this folder). Browsers do not start workers from a file opened directly.</li>
+                <li>Stalls and throttling keep one CPU core busy, and the page may run hot on a laptop. Press Stop when you are done.</li>
+                <li>The frame loop needs a browser that supports <code>OffscreenCanvas</code> (current Chrome, Edge, Firefox and Safari).</li>
+            </ul>
+        </details>
+    </main>
+    <footer class="wrap"><p>Built for learning, and not a load testing tool. Every figure is for this browser tab on this machine.</p></footer>
+    <div id="tip" role="tooltip"></div>
+    <script src="app.js"></script>
+</body>
+</html>
