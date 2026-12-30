@@ -38,6 +38,8 @@
                 <button id="tourNext" type="button">Next step</button>
                 <a href="#h-live" class="jump">Jump to the charts</a>
             </div>
+            <p id="tourMsg" class="status" role="status"></p>
+            <p class="status warn modenote hidden"></p>
             <div id="tourLive" class="verdict idle" role="status"><b></b><p></p></div>
             <div class="tcols">
                 <div><h4>What to look at</h4><ul id="tourLook"></ul></div>
@@ -66,6 +68,7 @@
                 <label class="seedl">Seed <input id="seed" type="number" min="0" max="2147483647" value="1"></label>
             </div>
             <p id="status" class="status" role="status"></p>
+            <p class="status warn modenote hidden"></p>
             <div id="knobs" class="knobs"></div>
         </section>
 
@@ -167,7 +170,7 @@
             <summary>Privacy and limits</summary>
             <ul>
                 <li>The page makes no network requests, and a Content Security Policy forbids them. Nothing is stored. Nothing is loaded from another site.</li>
-                <li>Open it from a web address (or run <code>python3 -m http.server</code> in this folder). Browsers do not start workers from a file opened directly.</li>
+                <li>For the full setup, open it from a web address (run <code>python3 -m http.server</code> in this folder). If you open the file directly, Edge and Chrome do not allow a worker, so the page runs the same workload on the page itself. It still works, but it can freeze for a moment during stalls and throttling. Firefox allows workers from a file.</li>
                 <li>Stalls and throttling keep one CPU core busy, and the page may run hot on a laptop. Press Stop when you are done.</li>
                 <li>The frame loop needs a browser that supports <code>OffscreenCanvas</code> (current Chrome, Edge, Firefox and Safari).</li>
             </ul>
@@ -175,6 +178,8 @@
     </main>
     <footer class="wrap"><p>Built for learning, and not a load testing tool. Every figure is for this browser tab on this machine.</p></footer>
     <div id="tip" role="tooltip"></div>
+    <script src="wasm.js"></script>
+    <script src="engine.js"></script>
     <script src="guide.js"></script>
     <script src="app.js"></script>
 </body>
