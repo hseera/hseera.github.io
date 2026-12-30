@@ -97,7 +97,7 @@
     const g = cv.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.font = '11px system-ui, sans-serif';
     return { g, w, h };
   }
-  function setStatus(text, cls) { const el = $('status'); el.textContent = text; el.className = 'status' + (cls ? ' ' + cls : ''); }
+  function setStatus(text, cls) { ['status', 'tourMsg'].forEach((id) => { const el = $(id); el.textContent = text; el.className = 'status' + (cls ? ' ' + cls : ''); }); }
   const tip = $('tip');
   function showTip(e, text) {
     tip.textContent = text; tip.style.display = 'block';
@@ -163,25 +163,59 @@
   function resetData() {
     S.traces = []; S.marks = []; S.now = 0; S.pinned = null; S.auto = null; S.checked = 0; S.bad = 0; S.badMsg = ''; S.shed = 0; S.markAt = {};
   }
-  function stopUi() { S.running = false; $('run').textContent = 'Start'; $('run').className = 'primary'; }
+  function showMode() { document.querySelectorAll('.modenote').forEach((el) => { el.textContent = MAIN_NOTE; el.classList.toggle('hidden', !(S.running && S.mode === 'main')); }); }
+  function stopUi() { S.running = false; showMode(); $('run').textContent = 'Start'; $('run').className = 'primary'; }
+  const MAIN_NOTE = 'Running on the page itself, because this browser did not allow a worker (this happens when the page is opened as a file). It works, but the page can freeze for a moment during stalls and throttling. For the real setup, serve this folder with python3 -m http.server and open http://localhost:8000/.';
   function stop() {
+    S.runId = (S.runId || 0) + 1;
     if (S.worker) { S.worker.terminate(); S.worker = null; }
+    if (S.inline) { S.inline.stop(); S.inline = null; }
     stopUi();
+  }
+  // Fallback: run the same engine on the main thread when no worker can be started.
+  function startInline(cfg) {
+    if (!window.ChaosEngine) { setStatus('This browser did not allow a worker and the page could not run without one. Serve this folder with python3 -m http.server and open http://localhost:8000/.', 'bad'); stopUi(); return; }
+    S.mode = 'main';
+    const id = S.runId;
+    let canvas = null;
+    if (cfg.workload === 'frames') {
+      const old = $('frameView'), fresh = old.cloneNode(false); old.replaceWith(fresh); canvas = fresh;
+    }
+    const mc = new MessageChannel(), waiting = [];
+    mc.port1.onmessage = () => { const r = waiting.shift(); if (r) r(); };
+    const env = {
+      now: () => performance.now(), origin: performance.timeOrigin,
+      post: (m) => { if (S.runId === id) onMsg({ data: m }); },
+      sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+      yieldNow: () => new Promise((r) => { waiting.push(r); mc.port2.postMessage(0); }),
+      canvas,
+    };
+    const eng = window.ChaosEngine.createEngine(env);
+    S.inline = eng; S.running = true;
+    $('run').textContent = 'Stop'; $('run').className = 'stop';
+    setStatus('Starting and calibrating…', ''); showMode();
+    layoutForWorkload();
+    setTimeout(() => { if (S.inline === eng) eng.start(cfg).catch((err) => { setStatus('The workload stopped: ' + ((err && err.message) || err), 'bad'); stopUi(); }); }, 30);
   }
   function start() {
     stop(); resetData(); $('unpin').classList.add('hidden');
-    const cfg = Object.assign({}, S.cfg), transfer = []; let canvas = null;
-    const fv = $('frameView');
+    const cfg = Object.assign({}, S.cfg); S.mode = 'worker'; S.started = false;
+    let w = null;
+    try { w = new Worker('worker.js'); } catch (err) { w = null; }
+    const canOffscreen = cfg.workload !== 'frames' || !!$('frameView').transferControlToOffscreen;
+    if (!w || !canOffscreen) { if (w) w.terminate(); S.running = true; startInline(cfg); return; }
+    const transfer = []; let canvas = null;
     if (cfg.workload === 'frames') {
-      const fresh = fv.cloneNode(false); fv.replaceWith(fresh);
-      if (!fresh.transferControlToOffscreen) { setStatus('This browser cannot draw from a worker (no OffscreenCanvas). Try the request handler.', 'bad'); return; }
+      const fresh = $('frameView').cloneNode(false); $('frameView').replaceWith(fresh);
       canvas = fresh.transferControlToOffscreen(); transfer.push(canvas);
     }
-    let w;
-    try { w = new Worker('worker.js'); }
-    catch (err) { setStatus('Could not start a worker. Open this page from a web address, for example with python3 -m http.server.', 'bad'); return; }
-    w.onmessage = onMsg;
-    w.onerror = () => { setStatus('The worker could not start. Browsers do not run workers from a file opened directly. Serve this folder with python3 -m http.server and open http://localhost:8000/.', 'bad'); stopUi(); };
+    const id = S.runId;
+    w.onmessage = (e) => { if (e.data && e.data.type === 'started') S.started = true; onMsg(e); };
+    w.onerror = () => {
+      if (S.runId !== id) return;
+      if (!S.started) { w.terminate(); S.worker = null; startInline(cfg); return; }   // the worker never started: run on the page instead
+      setStatus('The workload stopped unexpectedly.', 'bad'); stopUi();
+    };
     S.worker = w; S.running = true;
     $('run').textContent = 'Stop'; $('run').className = 'stop';
     setStatus('Starting and calibrating…', '');
@@ -190,9 +224,12 @@
   }
   let sendTimer = 0;
   function sendCfg() {
-    if (!S.worker) return;
+    if (!S.worker && !S.inline) return;
     clearTimeout(sendTimer);
-    sendTimer = setTimeout(() => { if (S.worker) S.worker.postMessage({ type: 'cfg', cfg: S.cfg }); }, 40);
+    sendTimer = setTimeout(() => {
+      if (S.worker) S.worker.postMessage({ type: 'cfg', cfg: S.cfg });
+      else if (S.inline) S.inline.setCfg(S.cfg);
+    }, 40);
   }
 
   // ---------- control building ----------
