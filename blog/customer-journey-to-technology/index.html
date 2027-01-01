@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>From Customer Journey to Technology — and Everything in Between — Harinder Seera</title>
+    <meta name="description" content="How the customer journey links business capabilities to the technology underneath, and why monitoring should start from it.">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0f172a">
+    <style>
+        :root { --bg:#0b1120; --panel:#111a2e; --border:rgba(255,255,255,0.12); --text:#e2e8f0; --muted:#94a3b8; --accent:#818cf8; }
+        * { box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; }
+        body { margin:0; min-height:100vh; background: radial-gradient(1200px 600px at 15% -10%, rgba(99,102,241,0.18), transparent 60%), var(--bg); color:var(--text); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
+        a { color: var(--accent); }
+        a:focus-visible { outline:3px solid var(--accent); outline-offset:3px; border-radius:4px; }
+        .wrap { max-width: 720px; margin:0 auto; padding:0 20px; }
+        header { padding: 48px 0 8px; }
+        h1 { margin:0 0 8px; font-size: clamp(1.7rem,5vw,2.4rem); line-height:1.2; letter-spacing:-0.02em; }
+        h2 { margin:36px 0 12px; font-size:1.3rem; }
+        .meta { color: var(--muted); font-size:0.95rem; margin:0; }
+        article p, article li { font-size:1.05rem; line-height:1.75; }
+        article p { margin:0 0 18px; }
+        .post-list { list-style:none; padding:0; margin:24px 0 0; display:grid; gap:16px; }
+        .post-list a.item { display:block; padding:20px; background:var(--panel); border:1px solid var(--border); border-radius:16px; text-decoration:none; color:var(--text); }
+        .post-list a.item:hover { border-color: rgba(129,140,248,0.5); }
+        .post-list strong { display:block; font-size:1.15rem; margin-bottom:6px; }
+        .post-list span { color: var(--muted); }
+        figure { margin: 24px 0; }
+        figure img { display:block; width:100%; height:auto; border-radius:12px; border:1px solid var(--border); background:#fff; }
+        .note { margin-top:28px; padding:14px 16px; border-left:3px solid var(--accent); background:rgba(255,255,255,0.03); color:var(--muted); font-size:0.95rem; border-radius:0 8px 8px 0; }
+        footer { margin:48px 0 40px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:0.9rem; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header>
+            <p class="meta"><a href="../">&larr; Writing</a></p>
+            <h1>From Customer Journey to Technology — and Everything in Between</h1>
+            <p class="meta">Harinder Seera</p>
+        </header>
+        <figure>
+            <img src="cover.png" width="1280" height="719" alt="Layered diagram titled Seeing the Whole System. Three layers run from the customer journey (browse, choose, add to cart, checkout, pay, confirm) to business capabilities to technology and services.">
+        </figure>
+        <article>
+            <p>I have noticed the questions I ask about technology have changed over the years. When you’re working in a particular area, it is easy to focus on what is directly in front of you. You become familiar with the applications, services, platforms or domains, understanding how they work, what depends on them and what needs to be improved. But increasingly, I find myself thinking beyond those boundaries and how the pieces I am working on fits into the bigger picture.</p>
+            <p>I find myself asking different questions now. Why does this technology exist? What capability does it enable for the business? What other capabilities does it interact with, and which part of the customer experience ultimately depends on it? Even in technology conversations, I find myself asking questions like, “Why do we need this technology?”, “What capability does it enable?” or “What customer problem or business outcome are we trying to support or address?” More broadly, I am now more interested in understanding how the business itself works as a system and how all these different pieces come together to deliver an outcome, rather than looking at a component in isolation.</p>
+            <p>Looking back, I have a greater appreciation for the time I spent in performance testing &amp; engineering and for the people who helped me build that knowledge. Designing an application simulation model for load testing was never simply about generating transactions or putting load on a system; I first had to understand how users actually interacted with it. That meant understanding the different user journeys, how they moved through the application, and which parts of the system those journeys exercised. At the time, I was using that knowledge to build realistic performance tests, but now I recognise that it was also teaching me how to connect what a user does with what happens across the technology underneath.</p>
+            <p>That way of thinking has stayed with me, and one lens I have found useful for exploring the whole system is something simple: the customer journey. I recognise that customer journey and user journey are not quite the same thing; a customer journey can describe the broader relationship someone has with an organisation, while a user journey is often more focused on the interactions someone takes through a particular product or service. For simplicity, I’ll use customer journey throughout this article, while the example below focuses on a specific user journey within that broader customer experience. The journey gives you a thread that you can follow through an organisation, starting with what the customer experiences and progressively looking through the different layers behind it. As you move from the journey into business capabilities and domains, and eventually into the technology and services underneath them, the structure begins to change. Each layer reveals different boundaries, relationships and levels of complexity, even though they all contribute to the same customer outcome.</p>
+            <p>To make this more tangible, consider something as simple as buying a pair of shoes online.</p>
+            <figure>
+                <img src="shoes-example.png" width="600" height="400" alt="Example: buying shoes online. Six customer steps (browse, choose, add to cart, checkout, pay, confirm), the business capabilities behind each step, and example technology services and systems behind those capabilities.">
+            </figure>
+            <h2>1. Customer Journey</h2>
+            <p>From the customer's perspective, the journey is relatively straightforward. They browse for shoes, choose a product and size, add it to their cart, enter their details, pay and receive confirmation that the order has been placed. We might represent that simply as Browse → Choose → Add to Cart → Checkout → Pay → Confirm. Each step has a clear purpose, and together they form the experience of buying a pair of shoes online.</p>
+            <p>To the customer, this is one continuous interaction with one business. They do not need to know which department manages the product information, which team is responsible for checkout, which platform processes the payment, or which service generates the confirmation. Those internal boundaries are largely invisible from their perspective. What matters is that they can move through the journey and successfully achieve the outcome they came for.</p>
+            <p>What makes this simple journey interesting is how much it hides beneath the surface. Each interaction depends on different capabilities within the business, which in turn may involve different teams, domains, technologies and services working together. The structure underneath does not necessarily resemble the simple sequence the customer experiences. When we take this same journey and look through the next layer, we begin to see what the business needs to be able to do to make that journey possible.</p>
+            <h2>2. What the Business Does</h2>
+            <p>Behind each part of the customer journey are capabilities the business needs in order to deliver that experience. Browsing might require search and product discovery, while choosing a pair of shoes could depend on product information, pricing and inventory availability. Adding an item requires cart management, checkout may involve customer information, addresses and validation, and payment introduces payment processing and fraud management. By the time the customer receives confirmation, order management and notification capabilities may also be involved. What appeared as six simple steps at the customer layer has now become a broader map of what the business needs to be able to do.</p>
+            <p>What I find interesting is that the mapping between the journey and these capabilities is not necessarily one-to-one. A single customer interaction may depend on several capabilities, while one capability may support multiple stages of the journey or even multiple customer journeys. Customer identity, for example, could play a role across several stages rather than belonging neatly to one step. The capability view therefore reveals a different structure from the simple sequence the customer experiences.</p>
+            <p>These capabilities may also cut across the way responsibilities are distributed within an organisation. One team might own several capabilities, a capability might require contributions from multiple teams, and shared capabilities may support many different customer journeys. The point is not to suggest a particular team structure, but to recognise that the customer journey and the capability landscape have different shapes. Mapping the two together helps us understand what the business needs to do to deliver the customer outcome, and gives us the bridge to the next layer: the technology and services that make those capabilities possible.</p>
+            <p>This introduces a challenge in itself: how do you organise teams and domains in a way that reduces friction while still allowing the organisation to serve the customer effectively? Every boundary can potentially introduce dependencies, hand-offs and coordination, but simply putting everything involved in a customer journey into one team is rarely practical either. There is an entire body of thinking around this problem, including books such as Team Topologies, which explores concepts such as team boundaries, cognitive load and different patterns of team interaction. I am not trying to solve the organisational design question here, but looking at the customer journey through the capability layer makes these boundaries, dependencies and potential points of friction much easier to see. Ultimately, mapping this layer helps us understand what the business needs to do to deliver the customer outcome and provides the bridge to the technology and services that make those capabilities possible.</p>
+            <h2>3. Technology Behind It</h2>
+            <p>If we continue down another layer, the picture changes again. A capability that appeared as a single concept at the business layer may actually be enabled by several technologies working together. Search and product discovery might depend on a search service, product catalogue and database, while product availability could rely on product and inventory services. Checkout may involve customer, address and validation services, and payment could depend on internal services, an external payment gateway and fraud detection. What appeared at the top as a relatively simple customer journey can now expand into dozens, or potentially hundreds, of technical components and dependencies.</p>
+            <p>Just as with the capability layer, the mapping to technology is unlikely to be one-to-one. One capability may depend on several applications, services, APIs or platforms, while a single technology may enable multiple capabilities and ultimately contribute to multiple customer journeys. Shared platforms can support capabilities across different domains, while external providers can introduce another set of dependencies into the landscape. Some of these technologies may also be owned and operated by different teams, adding another dimension to how the overall system comes together. The further we move down through the layers, the more relationships and dependencies become visible.</p>
+            <p>This is where the difference between the layers becomes particularly interesting:</p>
+            <ul>
+                <li>At the customer layer, we see experiences and outcomes.</li>
+                <li>At the business layer, we see capabilities and domains.</li>
+                <li>At the technology layer, we see applications, services, APIs, platforms, data and dependencies.</li>
+            </ul>
+            <p>Each layer has its own structure and boundaries, and there is no reason to expect those boundaries to align perfectly. Something that appears as a single step in the customer journey may span several capabilities, while those capabilities may themselves depend on many different technologies. As we move through the layers, the view becomes progressively more detailed and the relationships between the different parts of the system become more visible. Looking at the layers together allows us to see how a seemingly simple customer experience is supported by a much more complex system underneath.</p>
+            <h2>Why Connecting the Layers Matters</h2>
+            <p>Understanding each layer is useful, but being able to move between them is where I think the model becomes much more powerful. If we start with a customer problem, we can trace the affected part of the journey into the capabilities required to deliver it and then into the technologies and services underneath. We can also travel in the opposite direction, starting with a technology change or failure and tracing upwards to understand which capabilities and customer outcomes could be affected. The goal is not to create one enormous diagram containing every relationship, but to understand enough of the connections between the layers that we can see the system from different perspectives. This gives us context that is difficult to get when looking at any one layer in isolation.</p>
+            <p>For me, monitoring is a good example of where connecting these layers becomes useful. Technology teams naturally monitor infrastructure, databases, applications, APIs and services, giving us detailed signals about the health of individual components. Those signals are essential, but a collection of healthy components does not necessarily mean the customer can successfully complete their journey. A checkout experience, for example, could be failing because of an interaction between otherwise healthy services, leaving our technical dashboards looking healthy while the customer experiences something very different. The question above all those technical signals is therefore much simpler: can the customer successfully complete the journey?</p>
+            <p>This is why I think monitoring should also start from the customer journey and work down. If something is not behaving as expected, we can follow the journey into the capabilities involved and then drill into the underlying technology and technical signals to understand why. This does not replace bottom-up monitoring; those signals remain essential when we need to investigate what is happening underneath. The customer journey simply provides the top-level context, connecting the health of individual components to the outcome they collectively enable. Together, the top-down and bottom-up views help us understand both whether the customer journey is working and, when it is not, where in the system we need to look to understand why.</p>
+            <h2>Seeing the Whole System</h2>
+            <p>What I have come to appreciate is that understanding a technology in isolation only gives you one view of the system. A service or application sits within a much larger landscape of capabilities, domains, people, technologies and dependencies, all contributing in different ways to an outcome. The more I understand those connections, the more context I have for understanding why an individual component exists and why it matters. More broadly, it helps me understand how the business itself works as a system, with different wheels and cogs collectively keeping the organisation moving.</p>
+            <p>This is what makes the customer journey such a useful lens for me. It provides a thread from what the customer experiences, through what the business needs to do, and down into the technology and services that make it possible. Each layer reveals a different structure and different boundaries, but together they provide a view that no individual layer can provide on its own. For me, that is where the bigger picture starts to emerge: understanding not just the individual pieces, but how they work together to enable the business and ultimately deliver an outcome for the customer.</p>
+            <p class="note">Originally published on <a href="https://www.linkedin.com/pulse/from-customer-journey-technology-everything-between-harinder-seera-zxk1c/" rel="noopener">LinkedIn</a>. These are my own views, not my employer's.</p>
+        </article>
+        <footer>
+            <a href="../../">Home</a> ·
+            <a href="../">Writing</a> ·
+            <a href="https://github.com/hseera">GitHub</a> ·
+            <a href="https://www.linkedin.com/in/harinderseera/" rel="noopener">LinkedIn</a>
+        </footer>
+    </div>
+</body>
+</html>
