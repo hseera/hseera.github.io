@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AARRR, I Need RICE! Turning Product Metrics into Smart Decisions — Harinder Seera</title>
+    <meta name="description" content="How AARRR metrics show where a product leaks and RICE scoring decides what to fix first, with a worked checkout example.">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0f172a">
+    <style>
+        :root { --bg:#0b1120; --panel:#111a2e; --border:rgba(255,255,255,0.12); --text:#e2e8f0; --muted:#94a3b8; --accent:#818cf8; }
+        * { box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; }
+        body { margin:0; min-height:100vh; background: radial-gradient(1200px 600px at 15% -10%, rgba(99,102,241,0.18), transparent 60%), var(--bg); color:var(--text); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
+        a { color: var(--accent); }
+        a:focus-visible { outline:3px solid var(--accent); outline-offset:3px; border-radius:4px; }
+        .wrap { max-width: 720px; margin:0 auto; padding:0 20px; }
+        header { padding: 48px 0 8px; }
+        h1 { margin:0 0 8px; font-size: clamp(1.7rem,5vw,2.4rem); line-height:1.2; letter-spacing:-0.02em; }
+        h2 { margin:36px 0 12px; font-size:1.3rem; }
+        .meta { color: var(--muted); font-size:0.95rem; margin:0; }
+        article p, article li { font-size:1.05rem; line-height:1.75; }
+        article p { margin:0 0 18px; }
+        .post-list { list-style:none; padding:0; margin:24px 0 0; display:grid; gap:16px; }
+        .post-list a.item { display:block; padding:20px; background:var(--panel); border:1px solid var(--border); border-radius:16px; text-decoration:none; color:var(--text); }
+        .post-list a.item:hover { border-color: rgba(129,140,248,0.5); }
+        .post-list strong { display:block; font-size:1.15rem; margin-bottom:6px; }
+        .post-list span { color: var(--muted); }
+        figure { margin: 24px 0; }
+        figure img { display:block; width:100%; height:auto; border-radius:12px; border:1px solid var(--border); background:#fff; }
+        .note { margin-top:28px; padding:14px 16px; border-left:3px solid var(--accent); background:rgba(255,255,255,0.03); color:var(--muted); font-size:0.95rem; border-radius:0 8px 8px 0; }
+        footer { margin:48px 0 40px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:0.9rem; }
+        .series-nav { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; margin:32px 0 0; padding-top:20px; border-top:1px solid var(--border); font-size:0.95rem; }
+        .series-nav .label { display:block; color:var(--muted); font-size:0.8rem; text-transform:uppercase; letter-spacing:0.06em; }
+        .series-nav .next { margin-left:auto; text-align:right; }
+        .series-tag { color:var(--accent); font-weight:600; font-size:0.9rem; margin:0 0 6px; }
+            h3 { margin:28px 0 10px; font-size:1.1rem; }
+        article ul, article ol { padding-left:1.4em; margin:0 0 18px; }
+        article li { margin-bottom:8px; }
+        blockquote { margin:0 0 18px; padding:14px 18px; border-left:3px solid var(--accent); background:rgba(255,255,255,0.03); border-radius:0 8px 8px 0; font-size:1.05rem; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header>
+            <p class="meta"><a href="../">&larr; Writing</a></p>
+            <h1>AARRR, I Need RICE! Turning Product Metrics into Smart Decisions</h1>
+            <p class="meta">Harinder Seera · <time datetime="2026-04-09">9 April 2026</time></p>
+        </header>
+        <article>
+            <p>In a <a href="https://www.linkedin.com/pulse/aarrr-i-didnt-know-had-name-until-observability-day-harinder-seera-ctrwc/" rel="noopener">previous article</a>, I shared my "lightbulb moment" about <strong>AARRR (Pirate Metrics)</strong>. I realised that the fancy terms used by product growth teams—Acquisition, Activation, Retention, Referral, and Revenue are just the universal "vital signs" of any healthy system.</p>
+            <p>If you can’t measure these five stages, you’re flying blind.</p>
+            <p>But when you begin examining the data, you encounter another challenge: You can’t fix all issues at once. With five potential leaks in your AARRR funnel, prioritising which to address first becomes difficult. As I set out to improve my own approach from simply doing tasks to solving problems, I realised I needed a framework for smarter decision-making. That’s when I found <strong>RICE</strong>.</p>
+            <h2>The Problem: The Infinite To-Do List</h2>
+            <p>Whether you are an engineer, a marketer, or a consultant, we all suffer from the same problem: <strong>Priority Overload.</strong> Usually, we prioritise based on:</p>
+            <ul><li><strong>Recency:</strong> The last person who emailed us.</li> <li><strong>Emotion:</strong> The problem that annoyed us the most this morning.</li> <li><strong>Ease:</strong> The task that is the most fun or the easiest to finish.</li></ul>
+            <p>The problem is that "easy" doesn't always mean "valuable." In my quest to be more strategic, I realised I needed a more objective way to rank my ideas. I needed a decision engine.</p>
+            <h2>What is the RICE Framework?</h2>
+            <p><a href="https://en.wikipedia.org/wiki/Requirement_prioritization" rel="noopener">RICE</a> is a scoring system designed to remove the "gut feel" from prioritisation. It forces you to look at a project through four specific lenses:</p>
+            <h3>1. Reach (R) - How many people will this actually affect?</h3>
+            <p>If I change a feature on the homepage, I might reach 10,000 users a month. If I change a feature deep in the "Settings" menu, I might only reach 100. Reach stops us from over-investing in things only a tiny fraction of people care about.</p>
+            <h3>2. Impact (I) - How much will this actually help?</h3>
+            <p>If this reaches a user, will it change their behaviour? Does it solve a massive pain point (High Impact) or is it just a "nice to have" (Low Impact)? We usually rank this simply: 3 for massive, 1 for medium, 0.5 for minimal.</p>
+            <h3>3. Confidence (C) - How sure am I about my Reach and Impact estimates?</h3>
+            <p>This is the "Honesty Filter." If I have data and research backing my idea, my confidence is 100%. If I’m just "guessing" because a competitor did it, my confidence should be 50% or lower. It keeps us from chasing "shiny objects" without proof.</p>
+            <h3>4. Effort (E) - How much "work" is required?</h3>
+            <p>This is the denominator. A great idea that takes six months (High Effort) might actually be less valuable right now than a good idea that takes six hours (Low Effort).</p>
+            <p>The Score:</p>
+            <blockquote>RICE Score = (Reach x Impact x Confidence) / Effort</blockquote>
+            <p>The higher the score, the higher the priority.</p>
+            <h2>How AARRR and RICE Work Together</h2>
+            <p>In my mind, these two frameworks are like a <strong>Map</strong> and a <strong>Compass</strong>.</p>
+            <ul><li><strong>AARRR is the Map.</strong> It shows you the terrain and tells you where the "friction" is. For example, your AARRR metrics might show you are great at <em>Acquisition</em> (getting people in the door) but terrible at <em>Retention</em> (they leave almost immediately).</li> <li><strong>RICE is the Compass:</strong> Once the map shows you that "Retention" is the problem, you might have ten different ideas on how to fix it. RICE helps you focus your energy on the one idea that will move the needle the most with the least work.</li></ul>
+            <figure>
+                <img src="cover.png" width="1279" height="720" alt="Diagram titled Bridging the Map (AARRR) and the Compass (RICE). The top section shows the AARRR funnel: acquisition, activation, retention, referral and revenue. Ideas flow from the funnel into a RICE scoring engine, (reach x impact x confidence) / effort, which outputs a ranked list of what to fix first.">
+            </figure>
+            <p>This visualisation is designed to show how these two frameworks interact at abstract layers.</p>
+            <h3>The Top Section: AARRR (The Map)</h3>
+            <p>This section visualises the product life cycle as a funnel. AARRR provides the "Map"—it helps you diagnose exactly where a user experience or system health is breaking down. Each layer represents a vital sign (A-A-R-R-R). For example, if you see a huge drop-off in the "Retention" layer, you know that is where your problem lies.</p>
+            <h3>The Middle Connection: Diagnosing the Leaks</h3>
+            <p>The image shows abstract "ideas" (potential fixes or features) flowing out of the AARRR funnel. These represent all the things you could do to fix the problems AARRR identified. This creates the central question: "What do we fix first?"</p>
+            <h3>The Bottom Section: RICE (The Compass)</h3>
+            <p>RICE provides the "Compass"—the objective decision-making engine. It takes the ideas generated from the AARRR analysis and processes them through the standard scoring formula. The visualisation emphasises that Reach (R), Impact (I) and Confidence (C) are crucial for objectively evaluating potential fixes, while Effort (E) acts as the constant reality check.</p>
+            <h2>A Practical Example: The "Leaky" Checkout</h2>
+            <h3>The Observation (AARRR):</h3>
+            <p>Your monitoring shows that while Acquisition is high, there is a 15% drop-off at the "Payment" stage. Users are reaching the end, but leaving before the Revenue is captured.</p>
+            <h3>The Performance Data:</h3>
+            <p>Traces show that the Payment Gateway call takes 13.2 sec, 95 percent of the time.</p>
+            <h3>The "Backlog" of Potential Fixes:</h3>
+            <p>You have three different ideas to solve this. Instead of picking the "coolest" one, we run the <strong>RICE</strong> calculation.</p>
+            <p><strong>Option A: Database Indexing (The "Quick Win")</strong></p>
+            <ul><li><strong>Description:</strong> Optimise the SQL queries on the transaction table.</li> <li><strong>Reach:</strong> 100% of users reaching the payment page (e.g., 50,000/month).</li> <li><strong>Impact:</strong> 2 (High). Reducing latency here directly prevents session timeouts.</li> <li><strong>Confidence:</strong> 90%. We have the slow query logs proving this is the bottleneck.</li> <li><strong>Effort:</strong> 0.5 (2 days of work).</li></ul>
+            <p><strong>Option B: Move to Microservices (The "Big Bet")</strong></p>
+            <ul><li><strong>Description:</strong> Decouple the payment logic from the monolith into a scalable service.</li> <li><strong>Reach:</strong> 100% of users (50,000/month).</li> <li><strong>Impact:</strong> 3 (Massive). This solves long-term scalability and reliability.</li> <li><strong>Confidence:</strong> 50%. It’s a huge architectural change; we aren't 100% sure it won't introduce new network latency.</li> <li><strong>Effort:</strong> 6 (One team, 6 months).</li></ul>
+            <p><strong>Option C: Client-Side "Spinner" Animation (The "UX Patch")</strong></p>
+            <ul><li><strong>Description:</strong> Add a better loading animation to make the 5.8s feel shorter.</li> <li><strong>Reach:</strong> 100% of users (50,000/month).</li> <li><strong>Impact:</strong> 0.5 (Minimal). It doesn't fix the speed; it just changes the perception.</li> <li><strong>Confidence:</strong> 80%. Research shows "perceived speed" helps, but doesn't solve drop-offs.</li> <li><strong>Effort:</strong> 0.2 (Half a day).</li></ul>
+            <h3>The Score Calculation Table</h3>
+            <p><strong>Project A: DB Indexing</strong></p>
+            <ul><li>Reach=50,000</li> <li>Impact = 0.2</li> <li>Confidence = 0.90</li> <li>Effort = 0.5</li> <li><strong>RICE Score</strong> = 180,000</li></ul>
+            <p><strong>Project B: Microservices</strong></p>
+            <ul><li>Reach=50,000</li> <li>Impact = 3</li> <li>Confidence = 0.50</li> <li>Effort = 6</li> <li><strong>RICE Score</strong> = 12,500</li></ul>
+            <p><strong>Project C:UI Spinner</strong></p>
+            <ul><li>Reach=50,000</li> <li>Impact = 0.5</li> <li>Confidence = 0.8</li> <li>Effort = 0.2</li> <li><strong>RICE Score</strong> = 100,000</li></ul>
+            <p><strong>Caution: </strong>Effort is the most dangerous part of the formula. As humans, we are notoriously bad at estimating time. If your Confidence in the Effort estimate is low, you should actually decrease your Overall Confidence (C) score to compensate for the risk.</p>
+            <p>Effort here is typically measured in "Person-Months" (the amount of work one person can do in a full month of uninterrupted time). So the baseline is 1 month = 1.0 Effort. With the assumption that a work month has about 20-22 business days. In the above example, I have rounded Project C to 0.2 to account for overhead; otherwise, it would have come to 0.025 (0.5 day /20 days).</p>
+            <h2>The "Product Mindset" Conclusion</h2>
+            <p>If you just used "Gut Feel," you might have started <strong>Project B</strong> because it sounds like the most "Senior" engineering task. However, the <strong>RICE Score</strong> tells a different story:</p>
+            <ol><li><strong>Project A (Score: 180k)</strong> is the clear winner. It has a massive impact for very little effort. This is where you start.</li> <li><strong>Project C (Score: 100k)</strong> is a great secondary task. Even though the impact is low, the effort is so tiny that the ROI is actually very high.</li> <li><strong>Project B (Score: 12.5k)</strong> is a "distraction" right now. The high effort and low confidence (due to complexity) make it a poor choice when the business is currently leaking <strong>Revenue</strong>.</li></ol>
+            <h2>The "Continuous Learning" Mindset</h2>
+            <p>I’m not a Product Manager, and I haven't fully mastered the RICE framework in my daily routine but the journey of learning it has already changed my perspective.</p>
+            <p>It has taught me that innovation is as much about what you say "no" to as what you say "yes" to.</p>
+            <p>If you’re like me and constantly looking for ways to improve your professional "toolkit," I highly recommend exploring RICE. It’s not just for products; it’s for anyone who wants to ensure their time—their most limited resource—is being spent where it matters most.</p>
+            <p>What frameworks are you using to cut through the noise? Do you have a "Compass" for your "Map"?</p>
+            <p class="note">Originally published on <a href="https://www.linkedin.com/pulse/aarrr-i-need-rice-turning-product-metrics-smart-decisions-seera-f7m6c/" rel="noopener">LinkedIn</a>. These are my own views, not my employer's.</p>
+        </article>
+        <footer>
+            <a href="../../">Home</a> ·
+            <a href="../">Writing</a> ·
+            <a href="https://github.com/hseera">GitHub</a> ·
+            <a href="https://www.linkedin.com/in/harinderseera/" rel="noopener">LinkedIn</a>
+        </footer>
+    </div>
+</body>
+</html>
