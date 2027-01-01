@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Part 1: The Future of Finance - Why ISO 20022 Matters — Harinder Seera</title>
+    <meta name="description" content="Why ISO 20022 is more than a messaging standard: structured payment data, automation, interoperability and a resilience view.">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0f172a">
+    <style>
+        :root { --bg:#0b1120; --panel:#111a2e; --border:rgba(255,255,255,0.12); --text:#e2e8f0; --muted:#94a3b8; --accent:#818cf8; }
+        * { box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; }
+        body { margin:0; min-height:100vh; background: radial-gradient(1200px 600px at 15% -10%, rgba(99,102,241,0.18), transparent 60%), var(--bg); color:var(--text); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
+        a { color: var(--accent); }
+        a:focus-visible { outline:3px solid var(--accent); outline-offset:3px; border-radius:4px; }
+        .wrap { max-width: 720px; margin:0 auto; padding:0 20px; }
+        header { padding: 48px 0 8px; }
+        h1 { margin:0 0 8px; font-size: clamp(1.7rem,5vw,2.4rem); line-height:1.2; letter-spacing:-0.02em; }
+        h2 { margin:36px 0 12px; font-size:1.3rem; }
+        .meta { color: var(--muted); font-size:0.95rem; margin:0; }
+        article p, article li { font-size:1.05rem; line-height:1.75; }
+        article p { margin:0 0 18px; }
+        .post-list { list-style:none; padding:0; margin:24px 0 0; display:grid; gap:16px; }
+        .post-list a.item { display:block; padding:20px; background:var(--panel); border:1px solid var(--border); border-radius:16px; text-decoration:none; color:var(--text); }
+        .post-list a.item:hover { border-color: rgba(129,140,248,0.5); }
+        .post-list strong { display:block; font-size:1.15rem; margin-bottom:6px; }
+        .post-list span { color: var(--muted); }
+        figure { margin: 24px 0; }
+        figure img { display:block; width:100%; height:auto; border-radius:12px; border:1px solid var(--border); background:#fff; }
+        .note { margin-top:28px; padding:14px 16px; border-left:3px solid var(--accent); background:rgba(255,255,255,0.03); color:var(--muted); font-size:0.95rem; border-radius:0 8px 8px 0; }
+        footer { margin:48px 0 40px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:0.9rem; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header>
+            <p class="meta"><a href="../">&larr; Writing</a></p>
+            <h1>Part 1: The Future of Finance - Why ISO 20022 Matters</h1>
+            <p class="meta">Harinder Seera</p>
+        </header>
+        <figure>
+            <img src="cover.png" width="1280" height="719" alt="Cover graphic reading ISO 20022: The New Language of Global Payments. A globe with payment icons and a sample pacs.008 XML message, with the tags Global Standard, Common Language, Interoperable and Extensible, and Secure and Compliant.">
+        </figure>
+        <article>
+            <p>In the last couple of years, I’ve spent a fair bit of my free time exploring new technologies out of curiosity. I’m not only interested in how they work, but also how they might change the industries we’re part of. For instance, we’ve seen real-time payments grow quickly, open banking expand, and AI become more common in fraud detection and risk assessment. These changes are affecting everything from how customers move money to how financial institutions manage compliance and security.</p>
+            <p>Working in Platform Engineering and Reliability, I often find myself wondering what changes as AI becomes more autonomous. How do we measure resilience when software is making decisions on its own? What does observability look like for Agentic AI? What new capabilities will the industry need? And how do we build systems that remain secure, reliable and trustworthy as AI agents increasingly interact with other systems and with each other?</p>
+            <p>These questions led me down a fascinating rabbit hole.</p>
+            <p>My curiosity about AI and system resilience led me into the core infrastructure of the global financial system. As I learned more, I realised the biggest changes aren’t just happening for the every day user of AI but also in the basic systems that keep finance running. I discovered technologies like <strong>ISO 20022</strong>, a global standard that is changing how financial institutions share information. I also found <strong>x402</strong>, a new protocol focused on how AI agents and machines could find, negotiate, and pay for digital services on their own.</p>
+            <p>This three-part series is documenting what I have discovered and learnt. I’m not here to predict the future, but to explore where today’s technology seems to be heading and what these changes could mean together.</p>
+            <p>The first article covers ISO 20022 and why it’s more than just a messaging standard. The second looks at x402 and the rise of payments made by machines. The last article steps back to ask a bigger question: What might the financial world look like when global financial infrastructure and autonomous AI come together?</p>
+            <h2>A Small Disclaimer</h2>
+            <p>Before we begin, I want to make one thing clear.</p>
+            <p>My background is in operational and systems resilience, FinOps, and distributed systems, not in global payments or financial market infrastructure. This series comes from my curiosity reading specs, articles, podcasts, and standards to better understand where financial technology is heading.</p>
+            <p>Looking into topics like <a href="https://www.iso20022.org/" rel="noopener">ISO 20022</a>, <a href="https://x402.org/" rel="noopener">x402</a>, and AI-driven financial systems, I realised this is a deep and complex field. If you work in payments, banking, financial market infrastructure, or similar areas and notice something I’ve misunderstood, oversimplified, or missed, I’d really appreciate your feedback. One of the best things about writing is learning from people with more experience.</p>
+            <h2>The Problem: Speaking Yesterday's Language</h2>
+            <p>One of the first things I learned is that ISO 20022 isn’t meant to fix a broken system. The current financial messaging standards have worked well for banks for decades. Every day they support trillions of dollars in transactions between banks, payment providers, and financial institutions around the world. If these systems failed, the global economy would not function.</p>
+            <p>The challenge is that the world these standards were designed for is very different from today. Thirty years ago, payment messages mostly told one bank to send money to another. Now, those messages also need to support advanced fraud detection, anti-money laundering checks, sanctions screening, regulatory reporting, customer analytics, straight-through processing, and more AI-driven automation. The information sent with the payment is now just as important as the payment itself.</p>
+            <p>This shift is a big reason why financial institutions around the world are spending billions to move to ISO 20022. For example, major regions like the European Union, through the <a href="https://www.ecb.europa.eu/paym/target/t2s/html/index.en.html" rel="noopener">TARGET2</a> and <a href="https://www.swift.com/" rel="noopener">SWIFT</a> networks, have already completed key phases of migration to ISO 20022 or are in the process of doing so. Banks in the United States, such as those participating in the Fedwire Funds Service, are also preparing for an industry-wide transition in the coming years. In Asia, countries like Japan and Singapore are making significant steps toward adoption as well. The old standards still work, but today’s financial services need richer, more structured, and more consistent information than the old formats were built to handle.</p>
+            <p>To make this clearer, here’s a simple analogy. Imagine sending an important business contract by old SMS text. With only a few characters, you have to shorten words, leave out context, and fit in as much as you can. A person can usually figure out the meaning, but software struggles. It just sees a bunch of characters, not clear business information or context.</p>
+            <p>This is similar to how traditional MT payment messages work. Details like beneficiaries, addresses, invoice numbers, tax IDs, and payment reasons often get squeezed into free-text fields. People can usually figure these out because we understand context, but computers can’t. When information is unclear, banks often need extra checks before a payment goes through. The payment itself may move in seconds, but sorting out the details can take much longer.</p>
+            <p>This is one reason cross-border payments have often seemed slow. The delay isn’t always about moving the money. It’s often because people need to manually check that all the information with the payment is complete, accurate, and meets regulations.</p>
+            <h2>Enter ISO 20022</h2>
+            <p>ISO 20022 creates a common business language for financial transactions. Instead of treating a payment as just a bunch of text fields, it describes each important detail using a standard data model that all institutions can understand the same way. A beneficiary has a clear meaning. An address has set parts. An invoice reference is no longer hidden in free text, but is structured business data that any system can recognise and process automatically.</p>
+            <p>This might seem like a small change, but it completely changes what computers can do. Instead of guessing what information means, software knows exactly what each field is. There’s less confusion, fewer guesses, and much more trust in the data being shared. When everyone understands the information the same way, automation becomes much easier.</p>
+            <p><a href="https://www.rba.gov.au/publications/consultations/201904-iso-20022-migration-for-the-australian-payments-system/iso-20022-migration.html" rel="noopener">Reserve Bank of Australia’s material on ISO 20022</a> helped me view things slightly differently. They don’t just call it a messaging upgrade. Instead, they focus on richer data, better interoperability, and building a platform for future innovation. Australia, like Europe, North America, and Asia, is exploring ISO 20022 as part of the bigger modernisation effort for the main payment systems. That’s when I stopped seeing ISO 20022 as just another technical standard and started seeing it as the foundation for the next wave of financial services.</p>
+            <h2>Why This Matters</h2>
+            <p>I noticed few main themes, no matter whether the source was a central bank, a commercial bank, or an ISO working group.</p>
+            <p>The first theme is data quality. Better structured information means less confusion during the payment process. Instead of needing people to figure out unclear details, systems can check transactions automatically because everyone uses the same data model. For businesses, this means more detailed payment information, which can help automate matching invoices and reduce manual work. Better information not only makes things run smoother, but also builds trust in every decision that comes next.</p>
+            <p>The second theme is automation. More and more, software handles compliance tasks instead of people. Things like fraud detection, sanctions checks, anti-money laundering, and straight-through processing all rely on having good, structured data. As AI gets better, having clear information becomes even more important. AI works much better when it gets complete, consistent, and well-defined data, instead of information hidden in free-text fields.</p>
+            <p>The third was interoperability, and this is perhaps the aspect that fascinates me the most. A single bank or payment network doesn't own ISO 20022. It is a global standard being adopted across central banks, real-time payment systems, securities markets and international payment networks. It creates a common language that allows different financial infrastructures to exchange information without constantly translating between proprietary formats. In many ways, it reminds me of what TCP/IP did for computer networks: not replacing every network, but allowing them to communicate using a common language.</p>
+            <h2>Looking at It Through a Resilience Lens</h2>
+            <p>With my background in operational resilience, I saw ISO 20022 a bit differently than many articles I read. Most people talk about faster payments or better customer experiences. Those are important, but what stood out to me was how better information can reduce uncertainty in operations.</p>
+            <p>When someone has to manually check something, deal with unclear payment details, or handle a compliance issue, it slows down the financial system. Structured data doesn’t remove all these problems, but it does mean there is less guesswork needed. This is similar to resilience engineering, where we talk about reducing repetitive work (/toil), improving automation, and building simpler, more reliable systems. As I learned more about ISO 20022, I saw that these same ideas in operational resilience are being used in global financial infrastructure.</p>
+            <p>It’s completely shifted how I view AI in finance. If we expect autonomous systems to handle fraud detection, manage liquidity, or even trigger transactions on our behalf, incomplete data isn't going to cut it. AI thrives on clean, standardised, trusted data. Looking at it this way, ISO 20022 feels less like a back-office payments upgrade and more like the essential data foundation for AI in finance.</p>
+            <h2>Looking Ahead</h2>
+            <p>Before I looked into ISO 20022, I thought the future of finance would be shaped mostly by AI and digital currencies. Instead, I started to appreciate something less obvious but maybe even more important. The old financial plumbing needing 21st century uplift. The financial system is quietly rebuilding its base by creating a richer, shared language for exchanging information along with money.</p>
+            <p>This discovery led me to another question. If financial infrastructure is becoming more machine-readable, what happens when the participants are machines too? What happens when AI agents can find services, make deals, and exchange value on their own?</p>
+            <p>This led me down a new path, focused on a new protocol called x402 (I had previously written a post on this). I’ll continue the story there in Part 2.</p>
+            <p class="note">Originally published on <a href="https://www.linkedin.com/pulse/part-1-future-finance-why-iso-20022-matters-harinder-seera-i1ulc/" rel="noopener">LinkedIn</a>. These are my own views, not my employer's.</p>
+        </article>
+        <footer>
+            <a href="../../">Home</a> ·
+            <a href="../">Writing</a> ·
+            <a href="https://github.com/hseera">GitHub</a> ·
+            <a href="https://www.linkedin.com/in/harinderseera/" rel="noopener">LinkedIn</a>
+        </footer>
+    </div>
+</body>
+</html>
