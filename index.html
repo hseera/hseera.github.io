@@ -77,6 +77,13 @@
         .more { font-weight: 600; text-decoration: none; }
         .more:hover { text-decoration: underline; }
         .more-row { margin: 24px 0 0; text-align: center; }
+        .hero-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; }
+        .posts { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+        .posts a { display: block; padding: 16px 20px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; text-decoration: none; color: var(--text); }
+        .posts a:hover { border-color: rgba(129, 140, 248, 0.5); }
+        .posts time { display: block; color: var(--muted); font-size: 0.85rem; }
+        .posts strong { display: block; font-size: 1.05rem; margin: 2px 0; }
+        .posts span { color: var(--muted); font-size: 0.95rem; }
         .note { margin-top: 28px; padding: 14px 16px; border-left: 3px solid var(--accent); background: rgba(255, 255, 255, 0.03); color: var(--muted); font-size: 0.95rem; border-radius: 0 8px 8px 0; }
         footer { margin: 48px 0 40px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
         @media (max-width: 600px) {
@@ -102,6 +109,10 @@
                 <p class="role">Head of Platform Resilience</p>
                 <h1>Harinder Seera</h1>
                 <p class="tagline">I build technology platforms that are resilient, economically efficient, observable, and capable of supporting business growth.</p>
+                <p class="hero-links">
+                    <a class="btn primary" href="blog/">Read my writing</a>
+                    <a class="btn" href="projects.html">See projects</a>
+                </p>
             </div>
         </header>
 
@@ -114,6 +125,28 @@
                     <p>As Head of Platform Resilience at PEXA, I lead resilience across performance engineering, chaos engineering, observability, database optimisation, cloud economics, and platform strategy. I enjoy working at the intersection of technology, business, and risk. <a href="https://www.linkedin.com/in/harinderseera/" rel="noopener">More on LinkedIn</a>.</p>
                 </div>
             </section>
+
+            <div class="section-head">
+                <h2>Latest writing</h2>
+                <a class="more" href="blog/">View all writing &rarr;</a>
+            </div>
+            <ul class="posts">
+                <li><a href="blog/customer-journey-to-technology/">
+                    <time datetime="2026-08-21">21 August 2026</time>
+                    <strong>From Customer Journey to Technology — and Everything in Between</strong>
+                    <span>How the customer journey links business capabilities to the technology underneath, and why monitoring should start from it.</span>
+                </a></li>
+                <li><a href="blog/iso-20022-why-it-matters/">
+                    <time datetime="2026-07-25">July to August 2026 · 3-part series</time>
+                    <strong>The Future of Finance: ISO 20022, x402 and AI agents</strong>
+                    <span>What ISO 20022 and x402 are, and what might happen when AI agents take part in financial systems. Start with Part 1.</span>
+                </a></li>
+                <li><a href="blog/some-built-capability-others-built-character/">
+                    <time datetime="2026-07-06">6 July 2026</time>
+                    <strong>Some Built Capability. Others Built Character.</strong>
+                    <span>Two kinds of discomfort, the kind we choose and the kind we don't, and what each builds.</span>
+                </a></li>
+            </ul>
 
             <div class="section-head">
                 <h2>Featured projects</h2>
