@@ -28,6 +28,9 @@
         .post-list span { color: var(--muted); }
         .note { margin-top:28px; padding:14px 16px; border-left:3px solid var(--accent); background:rgba(255,255,255,0.03); color:var(--muted); font-size:0.95rem; border-radius:0 8px 8px 0; }
         footer { margin:48px 0 40px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:0.9rem; }
+        h2.group { margin:40px 0 4px; font-size:1.2rem; }
+        .group-desc { margin:0; color:var(--muted); }
+        .post-list time { display:block; color:var(--muted); font-size:0.85rem; margin-bottom:4px; }
     </style>
 </head>
 <body>
@@ -40,18 +43,27 @@
         <main>
             <ul class="post-list">
                 <li><a class="item" href="customer-journey-to-technology/">
+                    <time datetime="2026-08-21">21 August 2026</time>
                     <strong>From Customer Journey to Technology — and Everything in Between</strong>
                     <span>How the customer journey links business capabilities to the technology underneath, and why monitoring should start from it.</span>
                 </a></li>
+            </ul>
+
+            <h2 class="group">The Future of Finance</h2>
+            <p class="group-desc">A three-part series on ISO 20022, x402 and what happens when AI agents take part in financial systems. Read in order.</p>
+            <ul class="post-list">
                 <li><a class="item" href="iso-20022-why-it-matters/">
+                    <time datetime="2026-07-25">25 July 2026</time>
                     <strong>Part 1: The Future of Finance - Why ISO 20022 Matters</strong>
                     <span>Why ISO 20022 is more than a messaging standard: structured payment data, automation, interoperability and a resilience view.</span>
                 </a></li>
                 <li><a class="item" href="x402-missing-payment-layer/">
+                    <time datetime="2026-08-01">1 August 2026</time>
                     <strong>Part 2: x402 – The Missing Payment Layer of The Web</strong>
                     <span>How x402 revives HTTP 402 Payment Required so AI agents and software can pay for services on the web, and a resilience view of it.</span>
                 </a></li>
                 <li><a class="item" href="iso-20022-meets-x402/">
+                    <time datetime="2026-08-17">17 August 2026</time>
                     <strong>Part 3: When ISO 20022 Meets x402 – Exploring the Internet of Value</strong>
                     <span>What might sit between x402 machine payments and ISO 20022 financial messaging when AI agents become economic participants.</span>
                 </a></li>
