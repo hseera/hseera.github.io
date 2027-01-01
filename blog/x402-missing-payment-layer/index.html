@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Part 2: x402 – The Missing Payment Layer of The Web — Harinder Seera</title>
+    <meta name="description" content="How x402 revives HTTP 402 Payment Required so AI agents and software can pay for services on the web, and a resilience view of it.">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0f172a">
+    <style>
+        :root { --bg:#0b1120; --panel:#111a2e; --border:rgba(255,255,255,0.12); --text:#e2e8f0; --muted:#94a3b8; --accent:#818cf8; }
+        * { box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; }
+        body { margin:0; min-height:100vh; background: radial-gradient(1200px 600px at 15% -10%, rgba(99,102,241,0.18), transparent 60%), var(--bg); color:var(--text); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
+        a { color: var(--accent); }
+        a:focus-visible { outline:3px solid var(--accent); outline-offset:3px; border-radius:4px; }
+        .wrap { max-width: 720px; margin:0 auto; padding:0 20px; }
+        header { padding: 48px 0 8px; }
+        h1 { margin:0 0 8px; font-size: clamp(1.7rem,5vw,2.4rem); line-height:1.2; letter-spacing:-0.02em; }
+        h2 { margin:36px 0 12px; font-size:1.3rem; }
+        .meta { color: var(--muted); font-size:0.95rem; margin:0; }
+        article p, article li { font-size:1.05rem; line-height:1.75; }
+        article p { margin:0 0 18px; }
+        .post-list { list-style:none; padding:0; margin:24px 0 0; display:grid; gap:16px; }
+        .post-list a.item { display:block; padding:20px; background:var(--panel); border:1px solid var(--border); border-radius:16px; text-decoration:none; color:var(--text); }
+        .post-list a.item:hover { border-color: rgba(129,140,248,0.5); }
+        .post-list strong { display:block; font-size:1.15rem; margin-bottom:6px; }
+        .post-list span { color: var(--muted); }
+        figure { margin: 24px 0; }
+        figure img { display:block; width:100%; height:auto; border-radius:12px; border:1px solid var(--border); background:#fff; }
+        .note { margin-top:28px; padding:14px 16px; border-left:3px solid var(--accent); background:rgba(255,255,255,0.03); color:var(--muted); font-size:0.95rem; border-radius:0 8px 8px 0; }
+        footer { margin:48px 0 40px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:0.9rem; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header>
+            <p class="meta"><a href="../">&larr; Writing</a></p>
+            <h1>Part 2: x402 – The Missing Payment Layer of The Web</h1>
+            <p class="meta">Harinder Seera</p>
+        </header>
+        <figure>
+            <img src="cover.png" width="1280" height="719" alt="Cover graphic reading Part 2 of 3, x402: The Missing Payment Layer of the Web. A diagram shows an AI agent and a cloud service exchanging an HTTP 402 Payment Required response, with the line: We solved how computers exchange information decades ago. We never really solved how they exchange value.">
+        </figure>
+        <article>
+            <p>This is the second article in a three-part series. If you haven't read the first article on ISO 20022, you can find it <a href="../iso-20022-why-it-matters/">here</a>.</p>
+            <p>For the last couple of years, I've been exploring AI agents, agentic workflows and autonomous payments. Along the way, I'd already come across <a href="https://x402.org/" rel="noopener">x402</a> while researching how AI agents might one day discover, purchase and consume digital services without human intervention. I even <a href="https://www.linkedin.com/pulse/agentic-ai-micropayments-harinder-seera-qrbhc/?trk=article-ssr-frontend-pulse_little-text-block" rel="noopener">wrote</a> about it briefly in the context of agentic micropayments, but I never really took the time to understand what it was trying to solve.</p>
+            <p>As that research continued, it unexpectedly led me into another area I knew very little about: ISO 20022 and wrote my first article of this series on it. At first, I couldn't see the connection. One was modernising how regulated financial institutions exchange structured information, while the other was exploring how software could exchange value natively over the internet. But the more I learned about both, the more I realised they were solving complementary problems from two very different perspectives. This article focuses on x402. In the final article, I'll explore why I think these two worlds may eventually converge.</p>
+            <p>My first assumption was that x402 was just another cryptocurrency payment protocol. After all, much of what I was reading intersected with cryptocurrencies, stablecoins and central bank digital currencies (CBDCs). But after reading the specification and learning more about the work now being carried forward through the Linux Foundation, I realised it was tackling a much broader problem. It wasn't really about cryptocurrency. It was about giving software a standard way to exchange value over the internet.</p>
+            <h2>A Missing Piece of the Web</h2>
+            <p>One of the things I found most interesting is that this idea isn't actually new. I remember reading <a href="https://datatracker.ietf.org/doc/html/rfc2616#section-10.4.3" rel="noopener">RFC 2616</a> years ago, but I never gave HTTP 402 much thought. At the time it was simply a reserved status code with no real-world use, so there wasn't much reason to pay attention to it.</p>
+            <p>Since the early days of the web, HTTP has included a set of response codes that allow browsers and servers to communicate. Most of us know them well. A successful request returns <strong>200 OK</strong>, trying to access something you're not allowed to see gives you <strong>403 Forbidden</strong>, and a missing page shows the familiar <strong>404 Not Found</strong>.</p>
+            <p>Hidden among these status codes was <strong>HTTP 402 – Payment Required</strong>. Unlike the others, it was never fully implemented. The idea was there, but the technology wasn't. The internet had no standard way for software to exchange value, so this status code remained reserved for future use for more than thirty years.</p>
+            <p>Learning this history made me realise that the web has always had a missing piece. We figured out how computers exchange information decades ago, but we never established a standard way for them to exchange value.</p>
+            <p>Looking back, what impressed me most was the foresight of the people who wrote the HTTP specification. Rather than ignore the problem, they reserved HTTP 402 as a placeholder for a capability they believed the web might one day need, even though the technology to make it practical didn't yet exist. More than thirty years later, it's fascinating to see the industry finally trying to bring that original idea to life.</p>
+            <h2>Why Today's Web Doesn't Work for AI</h2>
+            <p>The modern web assumes there's always a person somewhere in the loop. Think about what happens when you sign up for a new online service. You create an account, agree to the terms and conditions, enter your payment details, choose a pricing plan, and generate an API key. Only then can your application start using the service. This model works perfectly when a human is driving the process.</p>
+            <p>But what happens when there isn't one?</p>
+            <p>Imagine asking an autonomous AI agent to build an application for you. Along the way it might need access to mapping services, purchase an industry dataset, call several different AI models, or provision cloud infrastructure for a few hours. None of those tasks are particularly difficult. The problem is that every service expects someone to register, set up billing, accept the terms and conditions, and manage credentials before anything can happen. Eventually, the agent reaches a dead end. Not because it can't figure out what to do next, but because the internet expects a human to take over.</p>
+            <p>In this scenario, the problem isn't the intelligence of the AI but the problem is that today's internet doesn't provide software with a standard way to discover, purchase and pay for the digital services it needs.</p>
+            <h2>Enter x402</h2>
+            <p>This is the problem that x402 is trying to solve. Instead of sending software through traditional payment steps, x402 puts payment directly into the HTTP request and response process. An application asks for access to a paid resource. If payment is needed, the server replies with an HTTP 402 status code that includes machine-readable payment instructions, such as the amount, the supported payment network, and the destination wallet.</p>
+            <p>If the application determines that the payment fits its spending policy, it signs the payment, resends the request, and retrieves the resource once the payment is confirmed. In the application, payment becomes just another part of the protocol rather than a separate checkout process.</p>
+            <p>As I read the specification, I started thinking less about payment systems and more about standard internet protocols. Engineers already know about authentication handshakes, TLS negotiation, and API request flows. x402 works in a similar way. The main difference is that value exchange becomes another feature built into the protocol.</p>
+            <h2>Why This Matters</h2>
+            <p>There are couple of themes why this matters.</p>
+            <p>The first theme is autonomy. AI agents are getting better at planning and carrying out complex tasks. For them to go beyond internal workflows, they need a way to access external services without humans intervening. A standard payment protocol removes one of the biggest barriers to making this possible.</p>
+            <p>My research highlighted that this is no longer just a theory. Ripple recently <a href="https://www.theblock.co/post/408987/ripplex-sees-xrp-ledger-agentic-transactions-hitting-10-million-mark-soon" rel="noopener">announced</a> that the XRP Ledger has passed one million agentic transactions, with AI agents using x402-enabled tools to pay for APIs, computing, and other digital services. Whether XRP becomes a leading settlement network is almost beside the point. The more interesting thing is that machine-to-machine commerce is already happening in the real world, not just in white papers.</p>
+            <p>The second theme is micropayments. An article I published on this topic/theme. Traditional payment networks work well for regular purchases but are not efficient for very small digital transactions. x402 lets software buy exactly what it needs, when it needs it. Whether that’s a single API call, a document, an AI inference, or just a few seconds of computing time. This makes new business models possible that were hard to do with older payment systems.</p>
+            <p>The third theme is standardisation. Cloud providers, payment companies, and fintech organisations are working together on an open standard rather than building their own separate solutions. Whether x402 will become the main approach remains uncertain, but the industry seems to agree that this is a problem that needs solving.</p>
+            <h2>Looking at It Through a Resilience Lens</h2>
+            <p>Since I come from an operational resilience background, I started thinking about trust, governance, and operational controls and not just payments.</p>
+            <p>Modern distributed systems already use standards for authentication, identity, and encryption because everyone needs a common way to build trust. As AI systems become more autonomous, exchanging value becomes another trust issue. How do we know who is making the payment? What authority do they have? What spending limits are in place? How do we audit their decisions?</p>
+            <p>These questions are still being worked out, but x402 seems like an important building block. It doesn’t answer every governance issue, but it gives software a standard way to exchange value securely and automatically. In many ways, it feels like the missing payment layer the web has needed since HTTP was first created.</p>
+            <h2>Looking Ahead</h2>
+            <p>x402 gives software a standard way to exchange value over the internet. For AI agents operating in the digital economy, that feels like a fundamental missing piece of the web.</p>
+            <p>But buying an API call or a few seconds of compute is only one side of the story. As AI agents begin participating in larger commercial and financial activities, they'll eventually need to interact with banks, payment networks and enterprise financial systems. Those worlds increasingly speak ISO 20022.</p>
+            <p>In the final part of this series, I'll move from explaining what's happening today to exploring what could happen tomorrow. It's a curiosity piece rather than a prediction, looking at how internet-native payment protocols such as x402 might one day intersect with the regulated financial messaging world of ISO 20022.</p>
+            <p class="note">Originally published on <a href="https://www.linkedin.com/pulse/part-2-x402-missing-payment-layer-web-harinder-seera-tnxjc/" rel="noopener">LinkedIn</a>. These are my own views, not my employer's.</p>
+        </article>
+        <footer>
+            <a href="../../">Home</a> ·
+            <a href="../">Writing</a> ·
+            <a href="https://github.com/hseera">GitHub</a> ·
+            <a href="https://www.linkedin.com/in/harinderseera/" rel="noopener">LinkedIn</a>
+        </footer>
+    </div>
+</body>
+</html>
