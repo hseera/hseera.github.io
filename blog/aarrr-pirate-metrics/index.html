@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AARRR! - I Didn’t Know It Had a Name (Until Observability Day) — Harinder Seera</title>
+    <meta name="description" content="Pirate Metrics (AARRR) applied to internal tech and product teams, with examples of reporting outcomes instead of features shipped.">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0f172a">
+    <style>
+        :root { --bg:#0b1120; --panel:#111a2e; --border:rgba(255,255,255,0.12); --text:#e2e8f0; --muted:#94a3b8; --accent:#818cf8; }
+        * { box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; }
+        body { margin:0; min-height:100vh; background: radial-gradient(1200px 600px at 15% -10%, rgba(99,102,241,0.18), transparent 60%), var(--bg); color:var(--text); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
+        a { color: var(--accent); }
+        a:focus-visible { outline:3px solid var(--accent); outline-offset:3px; border-radius:4px; }
+        .wrap { max-width: 720px; margin:0 auto; padding:0 20px; }
+        header { padding: 48px 0 8px; }
+        h1 { margin:0 0 8px; font-size: clamp(1.7rem,5vw,2.4rem); line-height:1.2; letter-spacing:-0.02em; }
+        h2 { margin:36px 0 12px; font-size:1.3rem; }
+        .meta { color: var(--muted); font-size:0.95rem; margin:0; }
+        article p, article li { font-size:1.05rem; line-height:1.75; }
+        article p { margin:0 0 18px; }
+        .post-list { list-style:none; padding:0; margin:24px 0 0; display:grid; gap:16px; }
+        .post-list a.item { display:block; padding:20px; background:var(--panel); border:1px solid var(--border); border-radius:16px; text-decoration:none; color:var(--text); }
+        .post-list a.item:hover { border-color: rgba(129,140,248,0.5); }
+        .post-list strong { display:block; font-size:1.15rem; margin-bottom:6px; }
+        .post-list span { color: var(--muted); }
+        figure { margin: 24px 0; }
+        figure img { display:block; width:100%; height:auto; border-radius:12px; border:1px solid var(--border); background:#fff; }
+        .note { margin-top:28px; padding:14px 16px; border-left:3px solid var(--accent); background:rgba(255,255,255,0.03); color:var(--muted); font-size:0.95rem; border-radius:0 8px 8px 0; }
+        footer { margin:48px 0 40px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:0.9rem; }
+        .series-nav { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; margin:32px 0 0; padding-top:20px; border-top:1px solid var(--border); font-size:0.95rem; }
+        .series-nav .label { display:block; color:var(--muted); font-size:0.8rem; text-transform:uppercase; letter-spacing:0.06em; }
+        .series-nav .next { margin-left:auto; text-align:right; }
+        .series-tag { color:var(--accent); font-weight:600; font-size:0.9rem; margin:0 0 6px; }
+            h3 { margin:28px 0 10px; font-size:1.1rem; }
+        article ul, article ol { padding-left:1.4em; margin:0 0 18px; }
+        article li { margin-bottom:8px; }
+        article a { overflow-wrap:anywhere; }
+        blockquote { margin:0 0 18px; padding:14px 18px; border-left:3px solid var(--accent); background:rgba(255,255,255,0.03); border-radius:0 8px 8px 0; font-size:1.05rem; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header>
+            <p class="meta"><a href="../">&larr; Writing</a></p>
+            <h1>AARRR! - I Didn’t Know It Had a Name (Until Observability Day)</h1>
+            <p class="meta">Harinder Seera · <time datetime="2025-04-28">28 April 2025</time></p>
+        </header>
+        <figure>
+            <img src="cover.png" width="1280" height="720" alt="Illustration of a pirate skull and crossbones on a black flag, labelled with the five AARRR stages (acquisition, activation, retention, referral, revenue) and the text Pirate Metrics - AARRR!">
+        </figure>
+        <article>
+            <figure>
+                <img src="inline.png" width="600" height="400" alt="Pirate Metrics (AARRR) as five cards: Acquisition, how users find you. Activation, users' first successful experience. Retention, users return and engage. Referral, users recommended to others. Revenue, monetary value generated.">
+            </figure>
+            <p>I recently attended Observability Day, hosted by AWS and presented by Honeycomb. One of the speakers, <strong>Erwin Van Der Koogh</strong>, shared a concept that immediately resonated with me. I had been intuitively trying to practice this idea for some time—measuring real value and engagement rather than just outputs—but I never realised it had a name. Turns out, it <em>does</em> have a name and it is called <strong>Pirate Metrics</strong> (<strong>AARRR</strong>).</p>
+            <p>Understanding Pirate Metrics, a concept initially created for startups to understand user journeys and business impact, can be transformative for <strong>tech and product teams</strong>, especially those building internal platforms, tools, or services. This framework helps us shift our focus from merely tracking what we have shipped to understanding why it is significant. Adopting Pirate Metrics has the potential to enhance our work and inspire us to create more impactful solutions, whether you're in SRE, DevSecOps, platform, product, or IT delivery.</p>
+            <p>It gives us a framework for moving away from just tracking <em>what we shipped</em> to understanding <em>why it matters</em>—whether you're in SRE, DevSecOps, platform, product, or IT delivery.</p>
+            <h2>What Are Pirate Metrics?</h2>
+            <p>Initially coined by Dave McClure for startups, Pirate Metrics breaks user value down into five simple stages:</p>
+            <ol><li><strong>A - Acquisition</strong> - Users come to site from various channels</li><li><strong>A - Activation</strong>- Users enjoy the 1st visit and have a happy user experience.</li><li><strong>R - Retention</strong> - Users come back, visit the website multiple times</li><li><strong>R - Referral</strong> - Users like the product enough to refer others</li><li><strong>R - Revenue</strong> - Users conduct some monetisation behaviour</li></ol>
+            <p>Pirate Metrics (AARRR) is not just for customer-facing products. It's a versatile framework that can be adapted to various <strong>tech and product teams</strong>, helping them frame their work in outcomes that matter to users, stakeholders, and the business with a few tweaks. We can tweak the above metrics as below for tech and product teams instead:</p>
+            <ol><li><strong>Acquisition</strong> – How users discover and access what you've built.</li><li><strong>Activation</strong> – The moment users get their first real value.</li><li><strong>Retention</strong> – Do they keep coming back and relying on it?</li><li><strong>Referral</strong> – Do they recommend it to others?</li><li><strong>Revenue</strong> – What measurable value did it create?</li></ol>
+            <h2>How can we Apply AARRR in Internal Tech &amp; Product Contexts?</h2>
+            <h3>1. Acquisition: Who's Showing Up?</h3>
+            <p>This is about visibility and reach.</p>
+            <p><strong>Examples:</strong></p>
+            <ul><li>Teams adopting a new internal tool, platform, or framework.</li><li>Users accessing your dashboards or self-service portals.</li><li>Stakeholders engaging with your new release or feature.</li></ul>
+            <p><strong>Why it matters:</strong> If no one knows it exists or how to use it, its quality doesn't matter.</p>
+            <h3>2. Activation: First Meaningful Value</h3>
+            <p>This is the user's "aha!" moment—when they first feel your work solved a problem for them.</p>
+            <p><strong>Examples:</strong></p>
+            <ul><li>First successful pipeline run or platform deployment.</li><li>First dashboard customised or alert configured.</li><li>A new feature unlocks the first business outcome.</li></ul>
+            <p><strong>Why it matters:</strong> A positive initial experience fosters trust and engagement. Confusion hinders adoption. This is why the 'Activation' stage, where users realise their first meaningful value, is so vital.</p>
+            <h3>3. Retention: Are They Still Using It?</h3>
+            <p>Retention tells you whether your work became a habit—or was a one-off.</p>
+            <p><strong>Examples:</strong></p>
+            <ul><li>Teams regularly use your platform or feature.</li><li>Weekly or monthly active users.</li><li>Repeated engagement with automated workflows or dashboards.</li></ul>
+            <p><strong>Why it matters:</strong> Repeat usage means your work is part of the team's rhythm—not just a novelty.</p>
+            <h3>4. Referral: Are People Talking About It?</h3>
+            <p>Internal advocacy is gold.</p>
+            <p><strong>Examples:</strong></p>
+            <ul><li>Teams recommend your solution to others.</li><li>Organic mentions in forums, team meetings, or Slack.</li><li>Other squads are asking to onboard without you pushing it.</li></ul>
+            <p><strong>Why it matters:</strong> You've built something people <em>want</em> to share—that's a signal of quality and trust.</p>
+            <h3>5. Revenue (aka value): What Changed?</h3>
+            <p>This is the ultimate impact. It doesn't have to be money for internal tools—it can be time, speed, compliance, or efficiency.</p>
+            <p><strong>Examples:</strong></p>
+            <ul><li>Time saved in deployments, triaging, or testing.</li><li>Reduced toil or manual steps.</li><li>Cost optimisations or faster delivery cycles.</li><li>Fewer incidents or improved security posture.</li></ul>
+            <p><strong>Why it matters:</strong> Features and tools are just the starting point—what truly matters is the value they create.</p>
+            <p>Here are few examples of using AARRR framework:</p>
+            <p>Instead of:</p>
+            <blockquote>"We built a platform and shipped 10 features." </blockquote>
+            <p>Say:</p>
+            <blockquote>"Five teams started using the platform (<em>Acquisition</em>), three saw value within a day (<em>Activation</em>), two rely on it weekly in their delivery cycles (<em>Retention</em>), and one shared it across squads (<em>Referral</em>)—saving over 40 hours/month in manual work (<em>Revenue</em>)."</blockquote>
+            <p>Shifting performance testing left example:</p>
+            <blockquote>We onboarded 4 new teams this quarter (<em>Acquisition</em>), and 3 of them successfully ran performance tests in under 2 weeks (<em>Activation</em>). Two of those teams are now running tests every sprint (<em>Retention</em>), and one team even presented their experience in our internal tech forum (<em>Referral</em>). As a result, we identified a bottleneck that reduced service latency by 30%, directly improving customer experience (<em>Revenue</em>).</blockquote>
+            <p>Internal tool and developer experience example:</p>
+            <blockquote>We launched a new CI tool (<em>Acquisition</em>), and 6 teams adopted it in the first month (<em>Activation</em>). Four teams now use it for every deployment (<em>Retention</em>), and two have contributed improvements via pull requests (<em>Referral</em>). The result? Build times dropped by 40%, saving developers 25+ hours per sprint (<em>Revenue</em>).</blockquote>
+            <p>New feature rollout example:</p>
+            <blockquote>We launched a new user onboarding feature (<em>Acquisition</em>). 1,200 users engaged with it in the first week (<em>Activation</em>). 800 completed onboarding and returned within 3 days (<em>Retention</em>). 150 users shared positive feedback or referred teammates (<em>Referral</em>). This led to a 20% increase in trial-to-paid conversion, driving AUD $60K in additional monthly revenue (<em>Revenue</em>).</blockquote>
+            <p>API Self service portal example:</p>
+            <blockquote>We released a self-service API portal for internal teams (<em>Acquisition</em>). Six product squads explored and tested APIs within the first week (<em>Activation</em>). Three now use it weekly for new integrations (<em>Retention</em>), and one even demoed their workflow to other squads (<em>Referral</em>). This reduced dependency on the platform team, saving over 100 hours/month in support requests (<em>Revenue</em>).</blockquote>
+            <p>The AARRR framework provides both tech and product teams with a common language for discussing value. Next time you report on your work, don't just focus on what you did—share the story of how it made a difference. I encourage you to apply the AARRR framework in your work to enhance your understanding and communicate the value of your efforts. I plan to use this framework intentionally to help communicate my message more effectively.</p>
+            <p><strong>References:</strong></p>
+            <ol><li><a href="https://www.slideshare.net/slideshow/startup-metrics-for-pirates-nov-2010/5813478" rel="noopener">https://www.slideshare.net/slideshow/startup-metrics-for-pirates-nov-2010/5813478</a></li><li><a href="https://posthog.com/product-engineers/aarrr-pirate-funnel" rel="noopener">https://posthog.com/product-engineers/aarrr-pirate-funnel</a></li></ol>
+            <p class="note">Originally published on <a href="https://www.linkedin.com/pulse/aarrr-i-didnt-know-had-name-until-observability-day-harinder-seera-ctrwc/" rel="noopener">LinkedIn</a>. These are my own views, not my employer's.</p>
+        </article>
+        <footer>
+            <a href="../../">Home</a> ·
+            <a href="../">Writing</a> ·
+            <a href="https://github.com/hseera">GitHub</a> ·
+            <a href="https://www.linkedin.com/in/harinderseera/" rel="noopener">LinkedIn</a>
+        </footer>
+    </div>
+</body>
+</html>
